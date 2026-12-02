@@ -2,6 +2,7 @@ import { db } from "@/server/db";
 import { ApiError } from "@/server/http/errors";
 import { CHANNEL_LABEL } from "@/modules/crm/draft-links";
 import { editAgentDraft, editDraftSchema, listAgentDrafts, markAgentDraftSent, rejectAgentDraft } from "@/server/services/crm/agent-drafts";
+import { telegramAllowedFor } from "./telegram-access";
 import { answerCallbackQuery, editTelegramMessage, sendTelegramMessage, telegramConfigured, type ReplyMarkup } from "./telegram-api";
 
 /** What the bot says above each role's text. */
@@ -36,7 +37,8 @@ function chunks(text: string): string[] {
 
 async function chatOf(userId: string, workspaceId: string): Promise<string | null> {
   const row = await db.userIntegration.findFirst({ where: { userId, workspaceId, kind: "TELEGRAM", externalId: { not: null } }, select: { externalId: true } });
-  return row?.externalId ?? null;
+  if (!row?.externalId || !(await telegramAllowedFor(userId))) return null;
+  return row.externalId;
 }
 
 interface DraftView {
@@ -103,7 +105,8 @@ export interface CallbackQuery {
 
 /** A chat is somebody's only when it was linked by them; anything else is ignored, so only the person the bot is linked to can act on drafts. */
 async function linkedUser(chatId: string) {
-  return db.userIntegration.findFirst({ where: { kind: "TELEGRAM", externalId: chatId }, orderBy: { createdAt: "asc" }, select: { userId: true, workspaceId: true } });
+  const row = await db.userIntegration.findFirst({ where: { kind: "TELEGRAM", externalId: chatId }, orderBy: { createdAt: "asc" }, select: { userId: true, workspaceId: true } });
+  return row && (await telegramAllowedFor(row.userId)) ? row : null;
 }
 
 const reason = (e: unknown) => (e instanceof ApiError ? e.message : "Не получилось. Попробуйте ещё раз.");

@@ -10,6 +10,7 @@ vi.hoisted(() => {
     APP_URL: "https://app.example.test",
     SECRETS_KEY: Buffer.alloc(32, 7).toString("base64"),
     TELEGRAM_BOT_TOKEN: "tg-token",
+    TELEGRAM_OPEN_TO_ALL: "true",
     TELEGRAM_WEBHOOK_SECRET: "tg-secret",
     TELEGRAM_BOT_USERNAME: "owl_bot",
     SLACK_CLIENT_ID: "slack-id",
