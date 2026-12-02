@@ -1585,6 +1585,7 @@
       "botNotConnected": "The bot is not connected to this installation yet, so it cannot receive messages.",
       "connectBot": "Connect the bot",
       "askAdmin": "The bot is connected by the owner of the platform.",
+      "ownerOnly": "The bot is available to the platform owner only for now.",
       "lastError": "Telegram reports a delivery error: {error}",
       "p1": "Notifications in Telegram: new lead, reminder, mention",
       "p2": "Commands from the chat: /today, /task, /done, /lead",

@@ -18,7 +18,7 @@ interface Status {
   claude: { url: string; secure: boolean };
   google: { configured: boolean; connected: boolean; email: string | null; needsReconnect: boolean; watching: boolean };
   slack: { configured: boolean; connected: boolean; teamName: string | null; routes: Partial<Record<SlackEvent, string>> };
-  telegram: { configured: boolean; linked: boolean; chatName: string | null; webhook: { ok: boolean; url: string | null; lastError: string | null } | null };
+  telegram: { configured: boolean; allowed: boolean; linked: boolean; chatName: string | null; webhook: { ok: boolean; url: string | null; lastError: string | null } | null };
 }
 type SlackEvent = "lead" | "deal_won" | "project_red" | "sprint_ended";
 const EVENTS: SlackEvent[] = ["lead", "deal_won", "project_red", "sprint_ended"];
@@ -236,6 +236,10 @@ export function IntegrationsPanel({ workspaceId, banner }: { workspaceId: string
       <Card id="telegram" icon={Send} points={[t("telegram.p1"), t("telegram.p2"), t("telegram.p3")]} title={t("telegram.title")} hint={t("telegram.hint")} status={<Badge on={tg.linked}>{tg.linked ? (tg.chatName ?? t("connected")) : soon(tg.configured, tg.linked, t("off"))}</Badge>}>
         {!tg.configured ? (
           unavailable
+        ) : !tg.allowed ? (
+          <p className="text-sm text-muted-foreground" data-testid="telegram-owner-only">
+            {t("telegram.ownerOnly")}
+          </p>
         ) : (
           <div className="flex flex-col gap-2">
             {tg.webhook?.ok && (

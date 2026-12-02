@@ -8,6 +8,7 @@ vi.hoisted(() => {
     AUTH_SECRET: "test-auth-secret",
     APP_URL: "https://app.example.test",
     TELEGRAM_BOT_TOKEN: "tg-token",
+    TELEGRAM_OPEN_TO_ALL: "true",
     TELEGRAM_WEBHOOK_SECRET: "tg-secret",
     JOBS_MODE: "inline",
   });

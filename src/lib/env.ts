@@ -27,6 +27,8 @@ const schema = z.object({
   PRO_OWNER_EMAILS: z.string().optional(),
   /** Comma-separated e-mail addresses of the platform owner(s): the only people who may open the platform admin and manage other accounts. */
   SUPERADMIN_EMAILS: z.string().optional(),
+  /** The Telegram bot is for the platform owner(s) only (it carries the sales agent, paid from the owner's Anthropic account). "true" opens it to everybody. */
+  TELEGRAM_OPEN_TO_ALL: z.preprocess((v) => v === "true" || v === "1", z.boolean()),
   /** Shown in the privacy policy and terms as the party responsible for the service. */
   LEGAL_OPERATOR_NAME: z.string().optional(),
   LEGAL_CONTACT_EMAIL: z.string().optional(),

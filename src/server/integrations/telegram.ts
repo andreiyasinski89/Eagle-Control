@@ -11,6 +11,7 @@ import { ingestLead } from "@/server/services/crm/lead-ingest";
 import { registerChannel, type ChannelAdapter } from "@/server/services/notify";
 import { appUrl, httpJson, IntegrationError, notConfigured, requireIntegrations, safeEqual, sha256 } from "./common";
 import { sendTelegram, telegramConfigured } from "./telegram-api";
+import { telegramAllowedFor } from "./telegram-access";
 import { handleAgentCallback, handleAgentReply, type CallbackQuery } from "./telegram-agent";
 
 export { sendTelegram, telegramConfigured };
@@ -30,6 +31,7 @@ interface TelegramConfig {
 export async function createLinkCode(userId: string, workspaceId: string, now = new Date()) {
   await loadWorkspaceMember(db, userId, workspaceId, "workspace:read");
   await requireIntegrations(workspaceId);
+  if (!(await telegramAllowedFor(userId))) throw new ApiError(403, "telegram_owner_only", "The Telegram bot is available to the platform owner only for now.");
   if (!telegramConfigured()) throw notConfigured("Telegram");
   const code = randomBytes(5).toString("hex");
   const pending = { hash: sha256(code), expiresAt: new Date(now.getTime() + CODE_TTL_MS).toISOString() };
@@ -70,7 +72,7 @@ async function webhookState(): Promise<WebhookState | null> {
 export async function telegramStatus(userId: string, workspaceId: string) {
   const row = await db.userIntegration.findFirst({ where: { userId, kind: "TELEGRAM", workspaceId } });
   const configured = telegramConfigured();
-  return { configured, linked: !!row?.externalId, chatName: (row?.config as { chatName?: string } | null)?.chatName ?? null, webhook: configured ? await webhookState() : null };
+  return { configured, allowed: await telegramAllowedFor(userId), linked: !!row?.externalId, chatName: (row?.config as { chatName?: string } | null)?.chatName ?? null, webhook: configured ? await webhookState() : null };
 }
 
 /**
@@ -127,6 +129,7 @@ interface Update {
   callback_query?: CallbackQuery;
 }
 
+const NOT_ALLOWED = "The Telegram bot is available to the platform owner only for now.";
 const HELP = ["/today – what is due today", "/task <title> – add a task for me", "/done <n> – finish task n from /today", "/lead <name> [email] – add a lead", "/help – this list"].join("\n");
 
 /** Handles one update from the bot. Never throws: a bad message gets a short reply instead of a retry storm from Telegram. */
@@ -151,6 +154,7 @@ export async function handleUpdate(raw: unknown, now = new Date()): Promise<void
 
     const link = await db.userIntegration.findFirst({ where: { kind: "TELEGRAM", externalId: chatId }, orderBy: { createdAt: "asc" } });
     if (!link || !link.workspaceId) return await reply("This chat is not linked yet. In MLM CRM open Settings → Integrations → Telegram and press Connect.");
+    if (!(await telegramAllowedFor(link.userId))) return await reply(NOT_ALLOWED);
     await requireIntegrations(link.workspaceId);
 
     switch (cmd) {
@@ -179,6 +183,7 @@ async function completeLink(chatId: string, code: string, chatName: string | nul
     return p && new Date(p.expiresAt) > now;
   });
   if (!row) return "That link code is not valid or has expired. Create a new one in MLM CRM.";
+  if (!(await telegramAllowedFor(row.userId))) return NOT_ALLOWED;
   // A chat belongs to one person: re-linking elsewhere moves it.
   await db.userIntegration.deleteMany({ where: { kind: "TELEGRAM", externalId: chatId, NOT: { id: row.id } } });
   await db.userIntegration.update({ where: { id: row.id }, data: { externalId: chatId, config: { ...(row.config as TelegramConfig), pending: null, chatName } as Prisma.InputJsonValue } });
@@ -235,6 +240,7 @@ export const telegramChannel: ChannelAdapter = {
   async deliver(recipient, n) {
     const row = await db.userIntegration.findFirst({ where: { userId: recipient.id, kind: "TELEGRAM", externalId: { not: null } } });
     if (!row?.externalId || !telegramConfigured()) return false; // not connected: nothing to retry
+    if (!(await telegramAllowedFor(recipient.id))) return false; // the bot is the owner's for now: nothing to retry
     await sendTelegram(row.externalId, `${n.title}${n.body ? `\n${n.body}` : ""}${n.url ? `\n${appUrl()}${n.url}` : ""}`);
     return true;
   },

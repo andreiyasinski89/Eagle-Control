@@ -1585,6 +1585,7 @@
       "botNotConnected": "Bot nie jest jeszcze połączony z tą instalacją i nie odbiera wiadomości.",
       "connectBot": "Połącz bota",
       "askAdmin": "Bota łączy właściciel platformy.",
+      "ownerOnly": "Bot jest na razie dostępny tylko dla właściciela platformy.",
       "lastError": "Telegram zgłasza błąd dostarczania: {error}",
       "p1": "Powiadomienia w Telegramie: nowy lead, przypomnienie, wzmianka",
       "p2": "Polecenia z czatu: /today, /task, /done, /lead",
