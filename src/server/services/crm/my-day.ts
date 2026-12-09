@@ -111,7 +111,7 @@ export async function computeMyDay(userId: string, workspaceId: string, now = ne
     return { ...counts, trackedMinutes: tracked._sum.minutes ?? 0, ...dayScore(counts) };
   };
 
-  const empty = { crmTasks: [], scheduled: [], crmDay: [], contactsDue: [], contactsDone: [], awaitingReply: [], dealsNeedingNextStep: [], attention: { staleDeals: [], coldContacts: [] } };
+  const empty = { crmTasks: [], scheduled: [], crmDay: [], contactsDue: [], contactsDueTotal: 0, contactsDone: [], awaitingReply: [], dealsNeedingNextStep: [], attention: { staleDeals: [], coldContacts: [] } };
   if (!crm) {
     return { date: todayPrefix, timeZone, tasks: { overdue: tasks.filter((t) => t.dueDate && t.dueDate < start), today: tasks.filter((t) => t.dueDate && t.dueDate >= start) }, events, reminders, crm: false as const, ...empty, plan: finishPlan({ planned: 0, done: 0 }, 0, 0, { planned: 0, done: 0 }), counts: { total: tasks.length + events.length + reminders.length } };
   }
@@ -120,12 +120,15 @@ export async function computeMyDay(userId: string, workspaceId: string, now = ne
   // People whose next step is due today or late (the "plan of the day" list), and people reached today (their step was closed, so they left that list).
   const scope = await contactScope(db, membership);
   const mine = { workspaceId, ownerId: userId, node: { archivedAt: null } } as const;
-  const [dueRows, reachedRows, repliedRows] = await Promise.all([
+  const dueWhere = withScope({ ...mine, ...dueBefore(dayTo) }, scope);
+  const [dueRows, dueTotal, reachedRows, repliedRows] = await Promise.all([
     db.contact.findMany({
-      where: withScope({ ...mine, ...dueBefore(dayTo) }, scope),
+      where: dueWhere,
       orderBy: [{ nextStepAt: { sort: "asc", nulls: "last" } }, { firstName: "asc" }],
       take: 200,
     }),
+    // The list shows the first 200; the number the person steers by is how many are really waiting, which falls with every touch.
+    db.contact.count({ where: dueWhere }),
     db.contact.findMany({ where: withScope({ ...mine, lastContactedAt: { gte: dayFrom, lt: dayTo } }, scope), orderBy: { firstName: "asc" }, take: 200 }),
     // People who wrote back; the ones still waiting for us are picked below (the rule compares two columns).
     db.contact.findMany({ where: withScope({ ...mine, repliedAt: { not: null } }, scope), orderBy: { repliedAt: "asc" }, take: 300, select: { nodeId: true, firstName: true, lastName: true, repliedAt: true, lastContactedAt: true } }),
@@ -219,6 +222,7 @@ export async function computeMyDay(userId: string, workspaceId: string, now = ne
     scheduled: scheduled.map(act),
     crmDay: dayActivities.map(act),
     contactsDue,
+    contactsDueTotal: dueTotal,
     contactsDone,
     awaitingReply,
     dealsNeedingNextStep: needNext.map((d) => toCard(d, now)),

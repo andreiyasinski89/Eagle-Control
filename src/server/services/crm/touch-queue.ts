@@ -65,13 +65,16 @@ export async function getTouchQueue(userId: string, workspaceId: string, now = n
   const mine = { workspaceId, ownerId: userId, node: { archivedAt: null } } as const;
   // Two numbers beside the list: people with no date who have not been touched for long (the bot's reminder is about them), and late dates to sort out.
   const staleWhere = await staleFilter(userId, workspaceId, now);
-  const [staleCount, overdueCount] = await Promise.all([
+  const dueWhere = withScope({ ...mine, ...dueBefore(dayEnd) }, scope);
+  const [staleCount, overdueCount, dueCount] = await Promise.all([
     db.contact.count({ where: staleWhere }),
     db.contact.count({ where: withScope({ ...mine, stage: { notIn: ["DECLINED", "NO_REPLY"] }, nextStepAt: { lt: dayStart } }, scope) }),
+    // The queue holds the first QUEUE_LIMIT; this is how many are really waiting, the number that falls with every touch.
+    db.contact.count({ where: dueWhere }),
   ]);
   const rows = await db.contact.findMany({
     // The list of the day is the people whose date has come; the other list is the people forgotten for long, oldest silence first.
-    where: opts.stale ? staleWhere : withScope({ ...mine, ...dueBefore(dayEnd) }, scope),
+    where: opts.stale ? staleWhere : dueWhere,
     orderBy: opts.stale ? [{ lastContactedAt: { sort: "asc", nulls: "first" } }, { firstName: "asc" }] : [{ nextStepAt: { sort: "asc", nulls: "last" } }, { firstName: "asc" }],
     take: QUEUE_LIMIT,
     include: { company: { select: { legalName: true } } },
@@ -133,6 +136,8 @@ export async function getTouchQueue(userId: string, workspaceId: string, now = n
   return {
     date: today,
     total: ordered.length,
+    /** Everyone waiting in this list, also beyond the first QUEUE_LIMIT. */
+    all: opts.stale ? staleCount : dueCount,
     truncated: rows.length >= QUEUE_LIMIT,
     items: ordered,
     mode: opts.stale ? ("stale" as const) : ("due" as const),

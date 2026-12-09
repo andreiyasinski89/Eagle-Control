@@ -82,6 +82,8 @@ interface MyDay {
   scheduled: CrmItem[];
   crmDay: CrmItem[];
   contactsDue: ContactDue[];
+  /** How many people are really waiting: the list above holds only the first 200. */
+  contactsDueTotal: number;
   contactsDone: ContactDue[];
   awaitingReply?: { id: string; name: string; repliedAt: string }[];
   dealsNeedingNextStep: DealCardDto[];
@@ -436,13 +438,13 @@ export function MyDayView({ workspaceId, slug, workspaceName, userName, simple =
         <Button asChild size="md" className="min-h-12 w-full justify-center gap-2 text-base" data-testid="start-touches">
           <Link href={`${base}/crm/touches`}>
             <Send className="size-5" />
-            {tt("startN", { n: data.contactsDue.length })}
+            {tt("startN", { n: data.contactsDueTotal })}
           </Link>
         </Button>
       )}
       {data && (
         <div className="grid gap-3 sm:grid-cols-3">
-          <Stat id="tasks" active={focus === "tasks"} onPress={() => press("tasks")} value={data.tasks.overdue.length + data.tasks.today.length + data.crmTasks.length + data.contactsDue.length} label={t("statTasks")} icon={CheckSquare} tone={data.tasks.overdue.length > 0 ? "red" : undefined} />
+          <Stat id="tasks" active={focus === "tasks"} onPress={() => press("tasks")} value={data.tasks.overdue.length + data.tasks.today.length + data.crmTasks.length + data.contactsDueTotal} label={t("statTasks")} icon={CheckSquare} tone={data.tasks.overdue.length > 0 ? "red" : undefined} />
           <Stat id="meetings" active={focus === "meetings"} onPress={() => press("meetings")} value={data.events.length + data.scheduled.length} label={t("statMeetings")} icon={CalendarClock} />
           <Stat id="attention" active={focus === "attention"} onPress={() => press("attention")} value={data.dealsNeedingNextStep.length + data.attention.staleDeals.length + data.attention.coldContacts.length} label={t("statAttention")} icon={AlertTriangle} tone="yellow" />
         </div>

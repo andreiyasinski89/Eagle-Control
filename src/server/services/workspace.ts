@@ -3,7 +3,7 @@ import { db } from "@/server/db";
 import { isGrantedEmail } from "./grants";
 import { slugify } from "@/lib/slug";
 import { checkLimit, PLAN_LIMITS, type LimitKey } from "@/modules/plans";
-import { DEFAULT_LOST_REASONS, DEFAULT_PIPELINE_NAME, DEFAULT_STAGES } from "@/modules/crm/defaults";
+import { DEFAULT_STAGES, defaultFunnel, defaultLostReasons } from "@/modules/crm/defaults";
 
 async function uniqueSlug(base: string): Promise<string> {
   let candidate = base;
@@ -15,7 +15,9 @@ async function uniqueSlug(base: string): Promise<string> {
 
 export async function createWorkspace(userId: string, name: string, slug?: string) {
   const finalSlug = await uniqueSlug(slugify(slug ?? name));
-  const owner = await db.user.findUnique({ where: { id: userId }, select: { email: true } });
+  const owner = await db.user.findUnique({ where: { id: userId }, select: { email: true, locale: true } });
+  // The funnel and the reasons for a lost deal start in the owner's language, so nothing in it has to be translated by hand.
+  const funnel = defaultFunnel(owner?.locale);
   return db.workspace.create({
     data: {
       name,
@@ -25,11 +27,11 @@ export async function createWorkspace(userId: string, name: string, slug?: strin
       memberships: { create: { userId, role: "OWNER", crmAccess: true } },
       pipelines: {
         create: {
-          name: DEFAULT_PIPELINE_NAME,
+          name: funnel.pipeline,
           isDefault: true,
           stages: {
             create: DEFAULT_STAGES.map((s, order) => ({
-              name: s.name,
+              name: funnel.stages[order] ?? s.name,
               order,
               probability: s.probability,
               isWon: s.isWon ?? false,
@@ -38,7 +40,7 @@ export async function createWorkspace(userId: string, name: string, slug?: strin
           },
         },
       },
-      lostReasons: { create: DEFAULT_LOST_REASONS.map((name) => ({ name })) },
+      lostReasons: { create: defaultLostReasons(owner?.locale).map((name) => ({ name })) },
     },
   });
 }

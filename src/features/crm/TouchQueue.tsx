@@ -68,6 +68,8 @@ interface QScript {
 interface QData {
   date: string;
   total: number;
+  /** Everyone waiting, also beyond the first 300 shown in one pass. */
+  all: number;
   truncated: boolean;
   items: QItem[];
   /** The list of the day, or the people with no date who have not been touched for long. */
@@ -128,7 +130,8 @@ export function TouchQueue({ workspaceId, slug }: { workspaceId: string; slug: s
   const sentTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => void (sentTimer.current && clearTimeout(sentTimer.current)), []);
   const refreshAfterTouch = () => {
-    for (const k of ["my-day", "people", "contacts", "tracker", "contact", "activities", "calendar"]) void qc.invalidateQueries({ queryKey: [k] });
+    // The queue itself is read again too, so the numbers above the card fall with every touch; the order of the people in this pass stays as it was.
+    for (const k of ["my-day", "people", "contacts", "tracker", "contact", "activities", "calendar", "touch-queue"]) void qc.invalidateQueries({ queryKey: [k] });
   };
   const putBack = (item: QItem) => setSession((s) => (s ? { ...s, done: s.done.filter((d) => d.id !== item.id), ids: [item.id, ...s.ids.filter((id) => id !== item.id)] } : s));
   async function autoRecord(item: QItem, channel: string, text: string) {
@@ -164,7 +167,7 @@ export function TouchQueue({ workspaceId, slug }: { workspaceId: string; slug: s
 
   // One pass through the queue: its order is fixed when it starts, so a refresh does not shuffle the card under the thumb.
   useEffect(() => {
-    if (q.data && !session) setSession({ ids: q.data.items.map((i) => i.id), total: q.data.total, done: [], skipped: [] });
+    if (q.data && !session) setSession({ ids: q.data.items.map((i) => i.id), total: Math.max(q.data.total, q.data.all), done: [], skipped: [] });
   }, [q.data, session]);
 
   const byId = useMemo(() => new Map((q.data?.items ?? []).map((i) => [i.id, i])), [q.data]);
@@ -330,7 +333,7 @@ function TouchCard({ workspaceId, item, data, slug, onDone, onSkip, onSent }: { 
               : `${t("saved")} ${t("noDateNote", { n: data.settings.staleDays })}`,
         5000,
       );
-      for (const k of ["my-day", "people", "contacts", "tracker", "contact"]) void qc.invalidateQueries({ queryKey: [k] });
+      for (const k of ["my-day", "people", "contacts", "tracker", "contact", "touch-queue"]) void qc.invalidateQueries({ queryKey: [k] });
       onDone(body.outcome);
     },
     onError: (e) => setError(e instanceof ApiFailure && e.message ? e.message : t("failed")),

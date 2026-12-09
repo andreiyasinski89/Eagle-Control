@@ -7,6 +7,7 @@ import { DEFAULT_STAGES } from "@/modules/crm/defaults";
 import { DealRuleError, validateStages } from "@/modules/crm/deal-rules";
 import { loadWorkspaceMember, type Tx } from "@/server/services/nodes/access";
 import { invalid } from "./common";
+import { localizeFunnel, upgradeLostReasons } from "./localize-defaults";
 
 export const stageInputSchema = z.object({
   id: z.string().optional(),
@@ -35,11 +36,10 @@ const asApi = (e: unknown): never => {
 
 export async function listPipelines(userId: string, workspaceId: string) {
   await loadWorkspaceMember(db, userId, workspaceId, "crm:full");
-  return db.pipeline.findMany({
-    where: { workspaceId },
-    orderBy: [{ isDefault: "desc" }, { name: "asc" }],
-    include: { stages: { orderBy: { order: "asc" } } },
-  });
+  const read = () => db.pipeline.findMany({ where: { workspaceId }, orderBy: [{ isDefault: "desc" }, { name: "asc" }], include: { stages: { orderBy: { order: "asc" } } } });
+  const pipelines = await read();
+  // A funnel still in the English it was first given is put into the owner's language, once.
+  return (await localizeFunnel(workspaceId, pipelines)) ? read() : pipelines;
 }
 
 async function loadPipeline(tx: Tx, userId: string, pipelineId: string, action: "crm:full" | "pipeline:manage") {
@@ -159,7 +159,10 @@ export const lostReasonSchema = z.object({ name: z.string().trim().min(1).max(80
 
 export async function listLostReasons(userId: string, workspaceId: string) {
   await loadWorkspaceMember(db, userId, workspaceId, "crm:full");
-  return db.lostReason.findMany({ where: { workspaceId }, orderBy: { name: "asc" } });
+  const read = () => db.lostReason.findMany({ where: { workspaceId }, orderBy: { name: "asc" } });
+  const reasons = await read();
+  // The five generic English reasons of an older workspace become the owner's language and the reasons of people in the network, once.
+  return (await upgradeLostReasons(workspaceId, reasons.map((r) => r.name))) ? read() : reasons;
 }
 
 export async function createLostReason(userId: string, workspaceId: string, name: string) {
