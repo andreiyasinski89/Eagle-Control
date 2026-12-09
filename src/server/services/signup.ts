@@ -11,6 +11,7 @@ import { can } from "@/server/policies";
 import { assertContactCapacity, createContactIn } from "./crm/contacts";
 import { isGrantedEmail } from "./grants";
 import { loadWorkspaceMember } from "./nodes/access";
+import { feedWords } from "./mail-words";
 import { notify } from "./notify";
 
 const DAY = 86_400_000;
@@ -137,7 +138,8 @@ export async function joinByReferral(person: NewPerson, code: string): Promise<{
         contactId = null; // the plan's contact limit: the join is still recorded
       }
     }
-    if (contactId) await tx.crmActivity.create({ data: { workspaceId: link.workspaceId, type: "NOTE", subject: "Created an account through your invitation link", ownerId: link.userId, contactId, completedAt: new Date() } });
+    const inviter = contactId ? await tx.user.findUnique({ where: { id: link.userId }, select: { locale: true } }) : null;
+    if (contactId) await tx.crmActivity.create({ data: { workspaceId: link.workspaceId, type: "NOTE", subject: feedWords(inviter?.locale).joined, ownerId: link.userId, contactId, completedAt: new Date() } });
     await tx.referralJoin.create({ data: { linkId: link.id, userId: person.id, contactId } });
     // The sponsor brought this person to the platform too (no bonus point here: that is for the platform link). It is what puts them
     // in the sponsor's team for team access.

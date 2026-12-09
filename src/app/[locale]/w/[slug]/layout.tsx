@@ -4,7 +4,7 @@ import { redirect } from "@/i18n/navigation";
 import { UiModeAttr } from "@/components/layout/ui-mode-attr";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { overlayMessages, resolveUiMode, SIMPLE_TERMS } from "@/modules/ui-mode";
-import { personFlags } from "@/server/services/ui-mode";
+import { personFlags, rememberLanguage } from "@/server/services/ui-mode";
 import { CommandPalette } from "@/components/layout/command-palette";
 import { Sidebar, type ShellProps } from "@/components/layout/sidebar";
 import { TrialBanner } from "@/components/layout/trial-banner";
@@ -40,6 +40,7 @@ export default async function WorkspaceLayout({
   ]);
   if (!membership) return redirect({ href: "/", locale });
   if (membership.role === "CLIENT") return redirect({ href: `/portal/${slug}`, locale }); // clients never see the workspace app
+  await rememberLanguage(userId, me?.locale, locale);
 
   const mode = resolveUiMode(me?.uiMode, !!me?.referredById);
   const simple = mode === "simple";

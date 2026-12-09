@@ -19,6 +19,7 @@ import { assertWorkspaceMember, fullName, invalid, loadCrmNode, pageArgs, toDate
 import { assertGroup } from "./groups";
 import { assertPartnerLinks, listTransfers } from "./partners";
 import { autoPlan } from "./stage-rules";
+import { feedWords } from "../mail-words";
 import { pushMeetingsSoon } from "./calendar-push";
 
 const text = (max: number) => z.string().trim().max(max).nullable().optional();
@@ -246,7 +247,8 @@ export async function createContactsBulk(tx: Tx, userId: string, workspaceId: st
       })),
     });
     await tx.contactStageEvent.createMany({ data: part.map((r, k) => ({ contactNodeId: nodeIds[k] as string, workspaceId, fromStage: null, toStage: r.funnel?.stage ?? "NEW", actorId: userId })) });
-    const notes = part.flatMap((r, k) => (r.note ? [{ workspaceId, type: "NOTE" as const, subject: "Imported note", body: r.note, ownerId: userId, contactId: nodeIds[k] as string, companyId: r.companyId ?? null, completedAt: now }] : []));
+    const importer = part.some((r) => r.note) ? await tx.user.findUnique({ where: { id: userId }, select: { locale: true } }) : null;
+    const notes = part.flatMap((r, k) => (r.note ? [{ workspaceId, type: "NOTE" as const, subject: feedWords(importer?.locale).imported, body: r.note, ownerId: userId, contactId: nodeIds[k] as string, companyId: r.companyId ?? null, completedAt: now }] : []));
     if (notes.length) await tx.crmActivity.createMany({ data: notes });
     await tx.activityLog.createMany({ data: part.map((r, k) => ({ workspaceId, nodeId: nodeIds[k] as string, actorId: userId, action: "contact.created", diff: { name: title(r) } as Prisma.InputJsonValue })) });
   }

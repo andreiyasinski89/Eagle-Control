@@ -843,3 +843,12 @@
 - **English in the funnel, and wrong reasons for a lost deal:** the deal funnel was made in English for everyone ("New lead … Lost"), with five generic sales reasons ("Price too high", "Chose a competitor" …). A new workspace now starts in the owner's language (ru, pl, uk) with the reasons people in the network give: not interested, no money, no time, does not trust network marketing, does not trust the product, family is against, chose another company, no response, other.
 - **Your existing workspace:** once, when you open the funnel, if the funnel and the five reasons are still exactly as they were first given, they are put into your language: the same stages and reasons, renamed (so no deal moves and closed deals keep their reason), and the reasons of people in the network are added next to the old ones. Anything you renamed yourself is left alone. Old reasons you do not need can be deleted in CRM settings.
 - Not changed: some system messages (for example "Deal won", "You were assigned") are still written in English by the server; that is a separate piece of work.
+
+## 0.82.0 — Notifications and e-mails in your language
+
+- **Why they came in English:** everything the server writes for you when you are not looking at the screen (a notification, a message in Telegram, an e-mail, the words of a lead) follows the language saved in your account. The language switcher in the corner only changed the address of the page, so an account that was made in English stayed English however you worked.
+- **What changed:** the page now tells the account which language you work in, so from the first page you open in Russian everything new comes in Russian. The same goes for Polish and Ukrainian.
+- **E-mails translated too:** the code that confirms a sensitive action (the admin, a data export, account deletion), the mails about deleting the account, and the invitation to a workspace (in the language of the person who invites, as the person invited has no account yet). The lines the platform writes into a person's feed ("Imported note", "Project created", "Created an account through your invitation link") are translated as well.
+- **What it means for you:** notifications that were already created stay as they were (in English); every new one comes in Russian. The funnel of 0.81.0 changes language the next time you open it, for the same reason.
+- Still English on purpose: the messages sent to a team's Slack channel.
+

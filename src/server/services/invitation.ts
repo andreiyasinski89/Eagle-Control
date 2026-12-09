@@ -5,6 +5,7 @@ import { hashToken, newToken } from "@/lib/token";
 import { checkLimit } from "@/modules/plans";
 import { canGrantRole } from "@/server/policies";
 import { ApiError, conflict, forbidden, limitReached, notFound } from "@/server/http/errors";
+import { inviteMail } from "./mail-words";
 import { sendMail } from "@/server/mail";
 
 const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -17,11 +18,6 @@ interface CreateInput {
   crmAccess: boolean;
   crmScope?: "OWN" | "TEAM" | "ALL";
   projectIds: string[];
-}
-
-function escapeHtml(s: string): string {
-  const map: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-  return s.replace(/[&<>"']/g, (c) => map[c] ?? c);
 }
 
 export async function createInvitation(input: CreateInput) {
@@ -66,12 +62,9 @@ export async function createInvitation(input: CreateInput) {
   });
 
   const link = `${env().APP_URL}/invite/${token}`;
-  await sendMail({
-    to: email,
-    subject: `You are invited to ${workspace.name} on MLM CRM`,
-    text: `Join ${workspace.name} on MLM CRM: ${link}\n\nThe invitation expires in 7 days.`,
-    html: `<p>You are invited to <b>${escapeHtml(workspace.name)}</b> on MLM CRM.</p><p><a href="${link}">Accept invitation</a></p><p>The invitation expires in 7 days.</p>`,
-  });
+  // The person invited has no account yet, so the e-mail speaks the language of the person who invites.
+  const inviter = await db.user.findUnique({ where: { id: input.actor.userId }, select: { locale: true } });
+  await sendMail({ to: email, ...inviteMail(inviter?.locale, workspace.name, link) });
   return invitation;
 }
 

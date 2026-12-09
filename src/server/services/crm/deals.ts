@@ -20,6 +20,7 @@ import { publishBoard } from "@/server/realtime";
 import { announceToSlack } from "@/server/integrations/slack";
 import { emit as emitWebhook } from "@/server/webhooks";
 import { createProjectIn, transact } from "@/server/services/nodes/ops";
+import { feedWords } from "../mail-words";
 import { assertWorkspaceMember, fullName, invalid, loadCrmNode, pageArgs, STALE_DAYS, STUCK_DAYS, toDate, toNum } from "./common";
 
 const text = (max: number) => z.string().trim().max(max).nullable().optional();
@@ -406,8 +407,9 @@ export async function createProjectFromDeal(userId: string, dealId: string, inpu
     });
     await tx.nodeLink.create({ data: { fromNodeId: dealId, toNodeId: project.id, kind: "DEAL_PROJECT" } });
     await logActivity(tx, { workspaceId: dealNode.workspaceId, nodeId: dealId, actorId: userId, action: "deal.project_created", diff: { projectId: project.id } });
+    const author = await tx.user.findUnique({ where: { id: userId }, select: { locale: true } });
     await tx.crmActivity.create({
-      data: { workspaceId: dealNode.workspaceId, type: "NOTE", subject: `Project created: ${project.title}`, ownerId: userId, dealId, companyId: deal.companyId, contactId: deal.primaryContactId, completedAt: new Date() },
+      data: { workspaceId: dealNode.workspaceId, type: "NOTE", subject: feedWords(author?.locale).project(project.title), ownerId: userId, dealId, companyId: deal.companyId, contactId: deal.primaryContactId, completedAt: new Date() },
     });
     return project;
   });

@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
     team: { updateMany: vi.fn() },
     $transaction: vi.fn(async (ops: unknown[]) => Promise.all(ops)),
     invitation: { updateMany: vi.fn(), count: vi.fn(), create: vi.fn() },
+    user: { findUnique: vi.fn(async () => null) },
   },
   sendMail: vi.fn(),
 }));
