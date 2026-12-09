@@ -2275,7 +2275,19 @@
     },
     "teamOffConfirm": "Switch off free access for {name} and the people they brought? They get 14 days of Pro to decide; nothing is deleted.",
     "teamHint": "Switching off applies to the whole branch below this person, except people switched on by hand.",
-    "teamChanged": "Done: {branch} people in the branch, {lost} lost free access, {gained} got it."
+    "teamChanged": "Done: {branch} people in the branch, {lost} lost free access, {gained} got it.",
+    "summaryTitle": "The platform in numbers",
+    "summaryTotal": "Accounts",
+    "summaryTotalHint": "Everyone who has an account, also those who were never added to a team. Erased accounts are not counted.",
+    "summaryNew": "New: today / 7 days / 30 days",
+    "summaryActive": "Used it: 7 days / 30 days",
+    "summaryActiveHint": "Counted from sign-ins that are still open, so a person who signed out is not counted. Approximate.",
+    "summaryInvited": "Came by an invitation",
+    "summaryAlone": "Came on their own",
+    "summaryNoTeam": "Not in anyone's team",
+    "summaryNoTeamHint": "Have no place in anyone else's workspace and no team of their own.",
+    "summaryBlocked": "Blocked",
+    "summaryLeaving": "Deleting the account"
   },
   "sharing": {
     "title": "Show my activity to my sponsor",

@@ -77,6 +77,35 @@ export async function listUsers(actorId: string, f: z.infer<typeof listUsersSche
   };
 }
 
+/** Auth.js database sessions last 30 days and are pushed forward at most once a day when used: a session with more than 22 days left was used within about the last week (a day's slack for the push). */
+const SESSION_DAYS = 30;
+const DAY_MS = 86_400_000;
+
+/**
+ * The owner's headline numbers: how many people have an account (also those who were never added to anyone's team), how many
+ * came lately, how they came, and roughly how many still use it. Counts only; no names. Erased accounts are not counted.
+ */
+export async function platformSummary(actorId: string) {
+  await requireSuperAdmin(actorId);
+  const now = Date.now();
+  const ago = (days: number) => new Date(now - days * DAY_MS);
+  const live: Prisma.UserWhereInput = { deletedAt: null };
+  const [total, today, week, month, invited, suspended, leaving, alone, active7, active30] = await Promise.all([
+    db.user.count({ where: live }),
+    db.user.count({ where: { ...live, createdAt: { gte: ago(1) } } }),
+    db.user.count({ where: { ...live, createdAt: { gte: ago(7) } } }),
+    db.user.count({ where: { ...live, createdAt: { gte: ago(30) } } }),
+    db.user.count({ where: { ...live, referredById: { not: null } } }),
+    db.user.count({ where: { ...live, suspendedAt: { not: null } } }),
+    db.user.count({ where: { ...live, deletionRequestedAt: { not: null } } }),
+    // Nobody else's workspace and no team of their own: they only have their own place, or nothing.
+    db.user.count({ where: { ...live, memberships: { none: { role: { not: "OWNER" } } }, teamMemberships: { none: {} } } }),
+    db.user.count({ where: { ...live, sessions: { some: { expires: { gt: new Date(now + (SESSION_DAYS - 8) * DAY_MS) } } } } }),
+    db.user.count({ where: { ...live, sessions: { some: { expires: { gt: new Date(now) } } } } }),
+  ]);
+  return { total, registered: { today, week, month }, invited, cameAlone: total - invited, alone, suspended, leaving, active: { week: active7, month: active30 } };
+}
+
 /** One person in full: their registration data, every workspace they belong to with their role and access, who they invited and the points. */
 export async function getUserDetail(actorId: string, userId: string) {
   await requireSuperAdmin(actorId);

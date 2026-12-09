@@ -2275,7 +2275,19 @@
     },
     "teamOffConfirm": "Wyłączyć bezpłatny dostęp dla {name} i osób, które przyprowadził? Dostaną 14 dni Pro na decyzję; nic nie zostanie usunięte.",
     "teamHint": "Wyłączenie obejmuje całą gałąź poniżej tej osoby, oprócz osób włączonych ręcznie.",
-    "teamChanged": "Gotowe: w gałęzi {branch} os., straciło bezpłatny dostęp {lost}, otrzymało {gained}."
+    "teamChanged": "Gotowe: w gałęzi {branch} os., straciło bezpłatny dostęp {lost}, otrzymało {gained}.",
+    "summaryTitle": "Platforma w liczbach",
+    "summaryTotal": "Kont",
+    "summaryTotalHint": "Wszyscy, którzy mają konto, także ci, których nigdy nie dodano do zespołu. Usunięte konta nie są liczone.",
+    "summaryNew": "Nowe: dziś / 7 dni / 30 dni",
+    "summaryActive": "Korzystali: 7 dni / 30 dni",
+    "summaryActiveHint": "Liczone z logowań, które są jeszcze otwarte, więc osoba, która się wylogowała, nie wchodzi do liczby. W przybliżeniu.",
+    "summaryInvited": "Przyszli z zaproszenia",
+    "summaryAlone": "Przyszli sami",
+    "summaryNoTeam": "Poza cudzym zespołem",
+    "summaryNoTeamHint": "Nie mają miejsca w cudzej przestrzeni roboczej ani własnego zespołu.",
+    "summaryBlocked": "Zablokowani",
+    "summaryLeaving": "Usuwają konto"
   },
   "sharing": {
     "title": "Pokazuj moją aktywność sponsorowi",

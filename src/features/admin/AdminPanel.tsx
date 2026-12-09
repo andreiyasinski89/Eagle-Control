@@ -35,6 +35,16 @@ interface List {
   pageSize: number;
   items: Row[];
 }
+interface Summary {
+  total: number;
+  registered: { today: number; week: number; month: number };
+  invited: number;
+  cameAlone: number;
+  alone: number;
+  suspended: number;
+  leaving: number;
+  active: { week: number; month: number };
+}
 interface Detail {
   id: string;
   teamAccess: TeamAccess;
@@ -76,6 +86,7 @@ export function AdminPanel() {
   const list = useQuery({ queryKey: ["admin-users", params.toString()], placeholderData: (p) => p, queryFn: () => api.get<List>(`/api/v1/admin/users?${params}`) });
   // Sign-in links that could not be sent are the one thing the owner must hear about at once: nobody new can come in.
   const setup = useQuery({ queryKey: ["platform-setup"], staleTime: 30_000, queryFn: () => api.get<{ mailFailures?: { count: number; last: { kind: string; detail: string | null; at: string } | null } }>("/api/v1/admin/setup") });
+  const summary = useQuery({ queryKey: ["admin-summary"], staleTime: 60_000, queryFn: () => api.get<Summary>("/api/v1/admin/summary") });
   const detail = useQuery({ queryKey: ["admin-user", open], enabled: !!open, queryFn: () => api.get<Detail>(`/api/v1/admin/users/${open}`) });
   const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) : "—");
 
@@ -152,6 +163,30 @@ export function AdminPanel() {
         <p role="alert" className="text-sm text-danger">
           {error}
         </p>
+      )}
+      {summary.data && (
+        <section aria-label={t("summaryTitle")} className="rounded-xl border border-border bg-card p-4" data-testid="admin-summary">
+          <h2 className="mb-3 text-sm font-medium">{t("summaryTitle")}</h2>
+          <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3 lg:grid-cols-4">
+            {(
+              [
+                ["total", t("summaryTotal"), String(summary.data.total), t("summaryTotalHint")],
+                ["new", t("summaryNew"), `${summary.data.registered.today} / ${summary.data.registered.week} / ${summary.data.registered.month}`, null],
+                ["active", t("summaryActive"), `${summary.data.active.week} / ${summary.data.active.month}`, t("summaryActiveHint")],
+                ["invited", t("summaryInvited"), String(summary.data.invited), null],
+                ["alone", t("summaryAlone"), String(summary.data.cameAlone), null],
+                ["noteam", t("summaryNoTeam"), String(summary.data.alone), t("summaryNoTeamHint")],
+                ["blocked", t("summaryBlocked"), String(summary.data.suspended), null],
+                ["leaving", t("summaryLeaving"), String(summary.data.leaving), null],
+              ] as const
+            ).map(([key, label, value, hint]) => (
+              <div key={key} className="min-w-0" title={hint ?? undefined} data-testid={`admin-summary-${key}`}>
+                <dt className="text-xs text-muted-foreground">{label}</dt>
+                <dd className="text-lg font-semibold tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       )}
       {list.data && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card px-4 py-2.5 text-sm" data-testid="admin-paid-mode">

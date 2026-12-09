@@ -830,3 +830,9 @@
 - **What changed:** the frequent jobs (sending the outbox to e-mail/Telegram, reminders, outgoing webhooks, the agent clock) now run together on the quarter hours (:00, :15, :30, :45); the Google poll every 30 minutes; the hourly account-erasure job moved from minute 20 to minute 0. Expected cost: the database is awake about 6 of every 15 minutes at most (before: almost always).
 - **What it means for you:** a reminder, an e-mail/Telegram message or an outgoing webhook can come up to 15 minutes after the event (before: up to 5). In-app notifications and everything you do on screen are as fast as before. Meetings still go to Google at once (0.77.0). A test keeps every job that runs more than once an hour on this beat.
 - On a paid Neon plan nothing needs to be undone: the beat is simply cheaper and calmer.
+
+## 0.80.0 — The platform in numbers (admin)
+
+- **What changed:** the admin page now opens with a block "The platform in numbers": how many accounts there are (also those who were never added to anyone's team), how many are new today / in 7 / in 30 days, how many came by an invitation and how many on their own, how many are in nobody's team, how many are blocked or deleting the account, and roughly how many used the platform in the last 7 and 30 days.
+- **What it means for you:** the first number answers "how many people are registered". Erased accounts are not counted. "Used it" is approximate: it is counted from sign-ins that are still open, so someone who signed out does not count. Only counts are shown, never names. Only the platform owner can see it.
+- Technical: `GET /api/v1/admin/summary`, `platformSummary` in `services/admin.ts`, a test in `admin-summary.test.ts`, texts in four languages (`p109`).
