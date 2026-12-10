@@ -852,3 +852,7 @@
 - **What it means for you:** notifications that were already created stay as they were (in English); every new one comes in Russian. The funnel of 0.81.0 changes language the next time you open it, for the same reason.
 - Still English on purpose: the messages sent to a team's Slack channel.
 
+## 0.83.0 — The name fields on the first screen stand level
+
+- On "Create a workspace" the last-name field sat lower than the first-name field, because its label ("Фамилия (необязательно)") wrapped onto two lines. The two labels now share one row and the two fields the next, so the fields are level whatever the language or the width of the screen (375px included).
+

@@ -43,19 +43,16 @@ export function OnboardingForm({ firstName: first0, lastName: last0, suggestion,
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-3" data-testid="onboarding-form">
-      <div className="grid grid-cols-2 gap-3">
-        <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium" htmlFor="firstName">
-            {t("firstName")}
-          </label>
-          <Input id="firstName" required maxLength={60} autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} data-testid="onb-first" />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium" htmlFor="lastName">
-            {t("lastName")}
-          </label>
-          <Input id="lastName" maxLength={60} autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)} data-testid="onb-last" />
-        </div>
+      {/* Labels in one row and fields in the next, so the fields stand level even when one label wraps onto two lines (375px, long words). */}
+      <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+        <label className="text-sm font-medium" htmlFor="firstName">
+          {t("firstName")}
+        </label>
+        <label className="text-sm font-medium" htmlFor="lastName">
+          {t("lastName")}
+        </label>
+        <Input id="firstName" required maxLength={60} autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} data-testid="onb-first" />
+        <Input id="lastName" maxLength={60} autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)} data-testid="onb-last" />
       </div>
       <label className="text-sm font-medium" htmlFor="name">
         {t("name")}
