@@ -889,3 +889,8 @@ Payment moves from the workspace to the person. Nothing is switched on for anybo
 - **Sign-up page**: the line "7 days free, then 10 USD a month. No card needed to start." (not shown inside the Android app).
 - **Cancellation and refunds**: a draft page `/legal/refunds` (linked from the subscription screen, the terms and the other legal pages); the "Plans and payment" part of the terms now describes the 7 days, the 10 USD subscription, PayPal and cancelling. Both are drafts: have them read by a lawyer.
 - `access-migration-report.ts --apply` now also queues the notice to the people who get 7 days.
+
+## 0.87.0 — Paid model, step 4: the guide and the launch order
+
+- `docs/PAYPAL.ru.md`: what to do in PayPal (sandbox app, plan, webhook) and in Vercel (the five `PAYPAL_*` values and the preview addresses), the test checklist (registration → 7 days → block → pay → access back; the owner's links; an invitation from somebody else; cancel; failed payment; bonus months; admin; Android; mail languages), the live launch in order (legal review, live keys and plan, a first payment on yourself, the launch list, `--apply`, `PAYWALL_ENABLED`) and how to switch the paywall off at once.
+- No code changes in this step.
