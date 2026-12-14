@@ -2320,7 +2320,8 @@
     "accessExtendTo": "Продлить до даты",
     "accessExtend": "Продлить",
     "accessUnfree": "Снять бесплатный доступ",
-    "accessUnfreeConfirm": "Снять бесплатный доступ у {name}?"
+    "accessUnfreeConfirm": "Снять бесплатный доступ у {name}?",
+    "accessPaypalSync": "Синхронизировать с PayPal"
   },
   "sharing": {
     "title": "Показывать мою активность наставнику",
@@ -2964,6 +2965,13 @@
     "notEnough": "Не хватает баллов.",
     "bannerTrial": "Пробный период: осталось {n, plural, one {# день} few {# дня} many {# дней} other {# дня}}.",
     "bannerGrace": "Платёж не прошёл. Доступ сохраняется до {date}.",
-    "bannerOpen": "Подписка"
+    "bannerOpen": "Подписка",
+    "payButton": "Оформить подписку через PayPal",
+    "payChecking": "Проверяем оплату в PayPal… Если доступ не появился через минуту, обновите страницу.",
+    "payCancelled": "Оплата не завершена. Ничего не списано.",
+    "cancelButton": "Отменить подписку",
+    "cancelHint": "Отмена остановит следующее списание. Доступ сохранится до {date}.",
+    "cancelConfirm": "Отменить подписку? Доступ сохранится до {date}.",
+    "historyTitle": "Платежи"
   }
 }

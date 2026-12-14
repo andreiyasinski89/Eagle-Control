@@ -871,3 +871,14 @@ Payment moves from the workspace to the person. Nothing is switched on for anybo
 - **Admin**: each person's status, source and end date in the list and the card; buttons *make free* (for good or until a day, with a required reason), *extend up to a date*, *remove free access*; every act is written to the admin log.
 - **Launch list**: `npx tsx scripts/access-migration-report.ts [--launch YYYY-MM-DD] [--apply]` shows who becomes free (owner's link, marked free by hand before) and who gets 7 days from the launch day; without `--apply` it writes nothing.
 - Texts in four languages (fragments p110–p112). Tests: the status table, registration, both owner links, invitation by somebody else, the gate, the admin acts, bonus points, the launch list.
+
+## 0.85.0 — Paid model, step 2: PayPal subscription (10 USD a month)
+
+- **Subscribe** on the Subscription screen: the button opens the PayPal page (a redirect, no PayPal script on our pages, so the site's security policy stays as it is); back from it the screen reads the subscription from PayPal. Not shown in the Android app.
+- **Access changes only by PayPal's own word**: the webhook `POST /api/paypal/webhook` is checked with PayPal itself (signature against `PAYPAL_WEBHOOK_ID`), is idempotent by the event id, and always reads the subscription's state from PayPal, so a late or out-of-order event cannot set an old state. Handled: subscription activated / updated / cancelled / suspended / expired, sale completed, payment failed.
+- **Failed payment**: 3 grace days, then blocked; the next successful charge brings access back at once. (The e-mail and the notice about it come with the e-mail step.)
+- **Cancel** on the screen: PayPal stops the next charge, access stays until the end of the paid period. History of payments is shown.
+- **Daily check** (the existing billing job) reads from PayPal every subscription that has heard nothing for two days, so a lost webhook does not leave access wrong.
+- **Admin**: the PayPal status and a *Sync with PayPal* button in the person's access card (logged).
+- `scripts/paypal-setup.mjs` creates the product and the 10 USD monthly plan (no built-in trial: the 7 days are ours) and prints the plan id for `PAYPAL_PLAN_ID_MONTHLY`. Sandbox and live are run separately.
+- New settings (typed into Vercel by the owner, never in code or chat): `PAYPAL_ENV`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`, `PAYPAL_PLAN_ID_MONTHLY`. Migration 0045 (additive): handled events and the payment history.

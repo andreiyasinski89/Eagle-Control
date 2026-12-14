@@ -111,6 +111,7 @@ function routeFiles(dir: string): string[] {
 const OWN_PROTECTION: Record<string, string> = {
   "api/auth/[...nextauth]/route.ts": "Auth.js; sign-in POSTs are rate limited",
   "api/billing/webhook/route.ts": "Stripe signature",
+  "api/paypal/webhook/route.ts": "PayPal signature check (verify-webhook-signature)",
   "api/demo/login/route.ts": "404 unless DEMO_MODE; rate limited; only the shared sample workspace",
   "api/signin-confirm/route.ts": "only forwards to the Auth.js e-mail callback; checks the target",
   "api/health/route.ts": "reveals only up/down and a short reason from a fixed list",
@@ -150,6 +151,6 @@ describe("route inventory", () => {
   });
 
   it("checks a signature or token in every webhook", () => {
-    for (const f of ["api/billing/webhook/route.ts", "api/integrations/slack/events/route.ts", "api/integrations/telegram/webhook/route.ts", "api/integrations/google/webhook/route.ts"]) expect(readFileSync(join(root, f), "utf8"), f).toMatch(/verify\w*|handleGoogleWebhook/);
+    for (const f of ["api/billing/webhook/route.ts", "api/paypal/webhook/route.ts", "api/integrations/slack/events/route.ts", "api/integrations/telegram/webhook/route.ts", "api/integrations/google/webhook/route.ts"]) expect(readFileSync(join(root, f), "utf8"), f).toMatch(/verify\w*|handleGoogleWebhook/);
   });
 });

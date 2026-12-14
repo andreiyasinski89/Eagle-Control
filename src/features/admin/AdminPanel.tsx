@@ -33,6 +33,7 @@ interface AccessCard extends AccessInfo {
   graceUntil: string | null;
   cancelAtPeriodEnd: boolean;
   paypalSubscriptionId: string | null;
+  paypalStatus: string | null;
 }
 interface Row {
   access: AccessInfo | null;
@@ -134,6 +135,7 @@ export function AdminPanel() {
     onSuccess: () => (setError(null), setErasing(false), setEraseText(""), setOpen(null), refresh()),
     onError: fail,
   });
+  const paypalSync = useMutation({ mutationFn: (id: string) => api.post(`/api/v1/admin/users/${id}/paypal-sync`), onSuccess: () => (setError(null), refresh()), onError: fail });
   const [freeUntil, setFreeUntil] = useState("");
   const [freeNote, setFreeNote] = useState("");
   const [extendUntil, setExtendUntil] = useState("");
@@ -364,6 +366,14 @@ export function AdminPanel() {
                         </>
                       )}
                     </dl>
+                    {d.access.paypalSubscriptionId && (
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                        <span data-testid="admin-paypal-state">PayPal: {d.access.paypalStatus ?? "—"}</span>
+                        <Button type="button" size="sm" variant="outline" className="min-h-10" disabled={paypalSync.isPending} onClick={() => paypalSync.mutate(d.id)} data-testid="admin-paypal-sync">
+                          {t("accessPaypalSync")}
+                        </Button>
+                      </div>
+                    )}
                     {!d.access.applies && <p className="text-xs text-muted-foreground">{t("accessNotApplied")}</p>}
                     <div className="flex flex-col gap-2 border-t border-border pt-2">
                       <label className="text-xs text-muted-foreground">{t("accessFreeUntil")}</label>

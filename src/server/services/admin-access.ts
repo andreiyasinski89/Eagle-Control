@@ -5,6 +5,7 @@ import { ApiError, notFound } from "@/server/http/errors";
 import { accessSource, accessStatus, daysLeft } from "@/modules/access/status";
 import { accessOf, ensureAccess, forgetAccess, isOwnerEmail } from "./account-access";
 import { requireSuperAdmin } from "./admin";
+import { syncUser } from "./paypal-billing";
 
 /** The access of several people for the admin list, in one query: the status, where it comes from, when it ends. */
 export async function accessSummaries(userIds: string[], now = new Date()) {
@@ -80,4 +81,12 @@ export async function adminAccessAction(actorId: string, targetId: string, input
   forgetAccess(targetId);
   await log(actorId, `access.${input.action}`, targetId, { before, until: "until" in input && input.until ? input.until.toISOString() : null, note: input.note ?? null });
   return accessDetail(targetId, now);
+}
+
+/** Reads the person's PayPal subscription now and applies it (when the webhook seems to have missed something). Logged. */
+export async function adminPaypalSync(actorId: string, targetId: string) {
+  await requireSuperAdmin(actorId);
+  const r = await syncUser(targetId);
+  await log(actorId, "access.paypal_sync", targetId, { synced: r.synced });
+  return { ...r, access: await accessDetail(targetId) };
 }

@@ -2320,7 +2320,8 @@
     "accessExtendTo": "Przedłuż do daty",
     "accessExtend": "Przedłuż",
     "accessUnfree": "Odbierz bezpłatny dostęp",
-    "accessUnfreeConfirm": "Odebrać bezpłatny dostęp osobie {name}?"
+    "accessUnfreeConfirm": "Odebrać bezpłatny dostęp osobie {name}?",
+    "accessPaypalSync": "Synchronizuj z PayPal"
   },
   "sharing": {
     "title": "Pokazuj moją aktywność sponsorowi",
@@ -2964,6 +2965,13 @@
     "notEnough": "Za mało punktów.",
     "bannerTrial": "Okres próbny: zostało {n, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}.",
     "bannerGrace": "Płatność nie przeszła. Dostęp trwa do {date}.",
-    "bannerOpen": "Subskrypcja"
+    "bannerOpen": "Subskrypcja",
+    "payButton": "Wykup subskrypcję przez PayPal",
+    "payChecking": "Sprawdzamy płatność w PayPal… Jeśli dostęp nie pojawi się w ciągu minuty, odśwież stronę.",
+    "payCancelled": "Płatność nie została dokończona. Nic nie pobrano.",
+    "cancelButton": "Anuluj subskrypcję",
+    "cancelHint": "Anulowanie zatrzyma kolejne pobranie. Dostęp zostaje do {date}.",
+    "cancelConfirm": "Anulować subskrypcję? Dostęp zostaje do {date}.",
+    "historyTitle": "Płatności"
   }
 }

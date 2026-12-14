@@ -23,6 +23,14 @@ const schema = z.object({
   PAID_PLANS: z.preprocess((v) => v === "true" || v === "1", z.boolean()),
   /** The paid model (7-day trial, then a subscription; no access without one) applies to everybody when this is "true". Off by default: it then applies only to PAID_PLANS_PREVIEW_EMAILS. */
   PAYWALL_ENABLED: z.preprocess((v) => v === "true" || v === "1", z.boolean()),
+  /** PayPal Subscriptions: "sandbox" (test money) or "live". The values are typed into Vercel by the owner only. */
+  PAYPAL_ENV: z.enum(["sandbox", "live"]).default("sandbox"),
+  PAYPAL_CLIENT_ID: z.string().optional(),
+  PAYPAL_CLIENT_SECRET: z.string().optional(),
+  /** The id PayPal gives the webhook (Developer dashboard, Webhooks): the signature of each event is checked against it. */
+  PAYPAL_WEBHOOK_ID: z.string().optional(),
+  /** The id of the monthly 10 USD plan, printed by scripts/paypal-setup.mjs. */
+  PAYPAL_PLAN_ID_MONTHLY: z.string().optional(),
   /** Comma-separated e-mail addresses: while PAID_PLANS is off, workspaces owned by these people already live under the paid rules (a preview, to test with). */
   PAID_PLANS_PREVIEW_EMAILS: z.string().optional(),
   /** Comma-separated e-mail addresses whose owned workspaces get the Pro plan without Stripe. */

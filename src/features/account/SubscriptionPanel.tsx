@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -26,6 +26,8 @@ interface AccessView {
   android: boolean;
   price: { amount: number; currency: string; period: string } | null;
   supportEmail: string | null;
+  canPay: boolean;
+  payments: { id: string; amount: string; currency: string; paidAt: string }[];
 }
 
 /**
@@ -41,6 +43,39 @@ export function SubscriptionPanel() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [back, setBack] = useState<"return" | "cancel" | null>(null);
+
+  // Back from the PayPal page: read the subscription from PayPal (access changes only by PayPal's own word, never by this redirect).
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search).get("paypal");
+    if (p !== "return" && p !== "cancel") return;
+    setBack(p);
+    if (p === "return") void api.post("/api/v1/account/access/sync").catch(() => undefined).then(() => qc.invalidateQueries({ queryKey: ["access"] }));
+  }, [qc]);
+
+  const subscribe = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      const r = await api.post<{ url: string }>("/api/v1/account/access/subscribe");
+      window.location.href = r.url;
+    } catch (e) {
+      setError(e instanceof ApiFailure ? e.message : t("error"));
+      setBusy(false);
+    }
+  };
+  const cancel = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      await api.post("/api/v1/account/access/cancel");
+      await qc.invalidateQueries({ queryKey: ["access"] });
+    } catch (e) {
+      setError(e instanceof ApiFailure ? e.message : t("error"));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   if (isLoading) return <div className="mx-auto max-w-xl p-6"><SkeletonRows rows={4} /></div>;
   if (isError || !data) return <p role="alert" className="mx-auto max-w-xl p-6 text-sm text-danger">{t("error")}</p>;
@@ -118,9 +153,19 @@ export function SubscriptionPanel() {
       {pay && data.applies && !data.exempt && !free && (
         <section className="rounded-lg border border-border bg-card p-4">
           {data.price && <p className="text-sm" data-testid="price">{t("price")}</p>}
-          <p className="mt-2 text-sm text-muted-foreground" data-testid="pay-pending">
-            {t("payPending")}
-          </p>
+          {back === "return" && data.status !== "active" && <p role="status" className="mt-2 text-sm" data-testid="pay-checking">{t("payChecking")}</p>}
+          {back === "cancel" && <p role="status" className="mt-2 text-sm text-muted-foreground">{t("payCancelled")}</p>}
+          {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
+          {data.canPay ? (
+            <Button className="mt-3 min-h-11 w-full sm:w-auto" disabled={busy} onClick={() => void subscribe()} data-testid="pay-button">
+              {t("payButton")}
+            </Button>
+          ) : (
+            <p className="mt-2 text-sm text-muted-foreground" data-testid="pay-pending">
+              {t("payPending")}
+            </p>
+          )}
+
           {data.supportEmail && (
             <p className="mt-3">
               <a className="text-sm font-medium underline" href={`mailto:${data.supportEmail}`} data-testid="support-link">
@@ -128,6 +173,29 @@ export function SubscriptionPanel() {
               </a>
             </p>
           )}
+        </section>
+      )}
+
+      {pay && data.hasSubscription && data.status === "active" && !data.cancelAtPeriodEnd && (
+        <section className="rounded-lg border border-border bg-card p-4">
+          <p className="text-sm text-muted-foreground">{t("cancelHint", { date: date(data.paidUntil) })}</p>
+          <Button variant="outline" className="mt-3 min-h-11 w-full sm:w-auto" disabled={busy} onClick={() => window.confirm(t("cancelConfirm", { date: date(data.paidUntil) })) && void cancel()} data-testid="cancel-button">
+            {t("cancelButton")}
+          </Button>
+        </section>
+      )}
+
+      {pay && data.payments.length > 0 && (
+        <section className="rounded-lg border border-border bg-card p-4" data-testid="payments">
+          <h2 className="text-sm font-semibold">{t("historyTitle")}</h2>
+          <ul className="mt-2 flex flex-col gap-1 text-sm">
+            {data.payments.map((p) => (
+              <li key={p.id} className="flex justify-between gap-3">
+                <span>{date(p.paidAt)}</span>
+                <span className="tabular-nums">{p.amount} {p.currency}</span>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

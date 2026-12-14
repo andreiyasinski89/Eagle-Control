@@ -2320,7 +2320,8 @@
     "accessExtendTo": "Extend the time up to",
     "accessExtend": "Extend",
     "accessUnfree": "Remove free access",
-    "accessUnfreeConfirm": "Remove the free access of {name}?"
+    "accessUnfreeConfirm": "Remove the free access of {name}?",
+    "accessPaypalSync": "Sync with PayPal"
   },
   "sharing": {
     "title": "Show my activity to my sponsor",
@@ -2964,6 +2965,13 @@
     "notEnough": "Not enough points.",
     "bannerTrial": "Free trial: {n, plural, one {# day} other {# days}} left.",
     "bannerGrace": "The payment did not go through. Access goes on until {date}.",
-    "bannerOpen": "Subscription"
+    "bannerOpen": "Subscription",
+    "payButton": "Subscribe with PayPal",
+    "payChecking": "Checking the payment with PayPal… If access does not appear in a minute, reload this page.",
+    "payCancelled": "The payment was not completed. Nothing was charged.",
+    "cancelButton": "Cancel the subscription",
+    "cancelHint": "Cancelling stops the next charge. Access stays until {date}.",
+    "cancelConfirm": "Cancel the subscription? Access stays until {date}.",
+    "historyTitle": "Payments"
   }
 }

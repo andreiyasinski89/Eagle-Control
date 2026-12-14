@@ -1692,3 +1692,23 @@ model AccountAccess {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
+
+/// A PayPal webhook event that was handled: its id is kept so a repeated delivery changes nothing.
+model PaypalEvent {
+  id        String   @id
+  type      String
+  createdAt DateTime @default(now())
+}
+
+/// A payment of a subscription (PAYMENT.SALE.COMPLETED), for the history on the subscription screen.
+model PaypalPayment {
+  saleId         String   @id
+  userId         String
+  subscriptionId String?
+  amount         String
+  currency       String
+  paidAt         DateTime
+  createdAt      DateTime @default(now())
+
+  @@index([userId, paidAt])
+}
