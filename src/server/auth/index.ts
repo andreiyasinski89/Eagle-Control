@@ -7,6 +7,7 @@ import { db } from "@/server/db";
 import { sendMail } from "@/server/mail";
 import { MailError } from "@/server/mail/errors";
 import { syncGrantedPlans } from "@/server/services/grants";
+import { initAccessForNewUser } from "@/server/services/account-access";
 import { applySignupIntent, intentLocale } from "@/server/services/signup";
 import { confirmLink } from "./confirm-link";
 import { noteSignInMailFailure } from "./mail-failures";
@@ -60,6 +61,12 @@ const nextAuth = NextAuth({
         await applySignupIntent({ id: user.id, email: user.email });
       } catch (e) {
         console.error("sign-up bookkeeping failed", e instanceof Error ? e.message : e);
+      }
+      // The 7-day trial starts now; a person who came through the platform owner's own link has free access instead.
+      try {
+        await initAccessForNewUser(user.id);
+      } catch (e) {
+        console.error("access bookkeeping failed", e instanceof Error ? e.message : e);
       }
     },
     // Signing in required agreeing to the terms (the form will not send without it), so this is the first agreement.

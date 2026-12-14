@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { assertAccess } from "@/server/services/account-access";
 import { db } from "@/server/db";
 import { ApiError, forbidden } from "@/server/http/errors";
 import { rateLimit } from "@/server/http/rate-limit";
@@ -29,6 +30,7 @@ async function usedTokens(workspaceId: string, now: Date): Promise<number> {
 
 /** Who may use AI, on which plan, within which allowance. Runs before anything is read or sent to the model. */
 async function gate(userId: string, workspaceId: string, now: Date) {
+  await assertAccess(userId); // the paid model: no access, no AI (also for the sales agent's scheduled runs, which skip on 402)
   const m = await loadWorkspaceMember(db, userId, workspaceId, "workspace:read"); // clients are refused here
   if (m.role === "GUEST") throw forbidden();
   const ws = await db.workspace.findUniqueOrThrow({ where: { id: workspaceId }, select: { plan: true } });

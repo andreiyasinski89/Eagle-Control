@@ -4,12 +4,18 @@ import { auth } from "@/server/auth";
 import { ApiError, unauthorized } from "./errors";
 import { clientIp, readJson } from "./limits";
 import { rateLimit } from "./rate-limit";
+import { assertAccess } from "@/server/services/account-access";
 
 interface Options {
   /** Require a signed-in user (default true). */
   auth?: boolean;
   rateLimit?: { limit: number; windowMs: number };
+  /** False: the route stays open to a person whose access is not active (the subscription screen's own calls). */
+  access?: boolean;
 }
+
+/** What a person without active access may still call: their subscription, their profile, and the data rights (export, deletion). */
+const OPEN_WITHOUT_ACCESS = ["/api/v1/account/access", "/api/v1/me", "/api/v1/account/export", "/api/v1/account/deletion"];
 
 interface Args<P> {
   req: NextRequest;
@@ -45,6 +51,8 @@ export function route<P extends Record<string, string> = Record<string, never>>(
         const session = await auth();
         userId = session?.user?.id ?? null;
         if (!userId) throw unauthorized();
+        // Paid model: a person whose trial or subscription is over reaches nothing but the subscription screen.
+        if (opts.access !== false && !OPEN_WITHOUT_ACCESS.some((p) => req.nextUrl.pathname.startsWith(p))) await assertAccess(userId);
       }
       const params = await ctx.params;
       const result = await fn({ req, params, userId });

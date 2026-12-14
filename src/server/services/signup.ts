@@ -9,6 +9,7 @@ import { sendMail } from "@/server/mail";
 import { welcomeMail } from "@/server/auth/mail-texts";
 import { can } from "@/server/policies";
 import { assertContactCapacity, createContactIn } from "./crm/contacts";
+import { markOwnerInvited } from "./account-access";
 import { isGrantedEmail } from "./grants";
 import { loadWorkspaceMember } from "./nodes/access";
 import { feedWords } from "./mail-words";
@@ -148,6 +149,8 @@ export async function joinByReferral(person: NewPerson, code: string): Promise<{
   });
   const mine = await db.membership.findMany({ where: { userId: person.id, role: "OWNER" }, select: { workspaceId: true } });
   for (const m of mine) await syncPlan(m.workspaceId).catch(() => undefined);
+  // Brought by the platform owner's own link: free access (only when the owner is the one who brought them: the first inviter stays the inviter).
+  await markOwnerInvited(person.id).catch(() => undefined);
   await notify({
     userId: link.userId,
     workspaceId: link.workspaceId,
@@ -231,6 +234,7 @@ export async function joinByInvite(person: NewPerson, code: string): Promise<{ i
   // Someone brought into the platform owner's team gets team access at once: their own workspaces are put right now.
   const mine = await db.membership.findMany({ where: { userId: person.id, role: "OWNER" }, select: { workspaceId: true } });
   for (const m of mine) await syncPlan(m.workspaceId).catch(() => undefined);
+  await markOwnerInvited(person.id).catch(() => undefined);
   const ws = await db.membership.findFirst({ where: { userId: inviter.id, role: { not: "CLIENT" } }, orderBy: { createdAt: "asc" }, select: { workspaceId: true } });
   if (ws) {
     const first = person.firstName?.trim() || person.email.split("@")[0] || person.email;

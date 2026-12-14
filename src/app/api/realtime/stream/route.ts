@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { randomUUID } from "node:crypto";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
+import { isBlocked } from "@/server/services/account-access";
 import { authorizeRooms } from "@/server/realtime/access";
 import { connections, listPresence, removePresence, transport, type RealtimeEvent } from "@/server/realtime";
 
@@ -18,6 +19,8 @@ export async function GET(req: NextRequest): Promise<Response> {
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) return new Response(JSON.stringify({ error: { code: "unauthorized", message: "Sign in required" } }), { status: 401, headers: { "content-type": "application/json" } });
+
+  if (await isBlocked(userId)) return new Response(JSON.stringify({ error: { code: "subscription_required", message: "Your access is not active" } }), { status: 402, headers: { "content-type": "application/json" } });
 
   const requested = (req.nextUrl.searchParams.get("rooms") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
   const [rooms, me] = await Promise.all([authorizeRooms(userId, requested), db.user.findUnique({ where: { id: userId }, select: { name: true, email: true } })]);

@@ -856,3 +856,18 @@
 
 - On "Create a workspace" the last-name field sat lower than the first-name field, because its label ("Фамилия (необязательно)") wrapped onto two lines. The two labels now share one row and the two fields the next, so the fields are level whatever the language or the width of the screen (375px included).
 
+
+## 0.84.0 — Paid model, step 1: access per account (7-day trial, subscription screen, no PayPal yet)
+
+Payment moves from the workspace to the person. Nothing is switched on for anybody: the new rules apply only to the addresses in `PAID_PLANS_PREVIEW_EMAILS`, and to everybody when `PAYWALL_ENABLED=true` (off by default). `PAID_PLANS` stays off; the old workspace code (Free plan, Stripe, the chain of invitations) stays in the repository, asleep.
+
+- **Access per account** (`AccountAccess`, migration 0044, additive): the status comes from one pure function: free by hand, free as the platform owner's direct invitee, paid, trial, bonus months, 3 grace days, blocked.
+- **7 days at registration**, full access, no payment details. An account older than a week that has no row gets 7 days from the first time it is looked at.
+- **Free for good**: only a person brought directly by the platform owner through either of his links (`/i/…` or `/r/…`). Somebody invited by anybody else, also a person from the owner's team, gets the normal 7 days.
+- **Blocked** (trial over, nothing paid, no bonus): after signing in only the **Subscription** screen opens (status, dates, support address, bonus points, terms and privacy links, sign-out); pages redirect to it and the API answers `402 subscription_required` (also MCP and public-API tokens, realtime, AI and the sales agent). All data is kept. The platform owner and clients of the portal are never blocked.
+- **Android app** (cookie `mlm_app`): no price, no payment button, no link to the site. A blocked person sees one sentence: "Your access is not active. You can manage your account on the website."
+- **Bonus points** now buy months of access on the account (3 points a month, counted after the paid period, the trial or the bonus already bought); two presses at once cannot spend the same points twice.
+- **Banner** above the workspace: days of the trial left, or the grace days after a failed payment.
+- **Admin**: each person's status, source and end date in the list and the card; buttons *make free* (for good or until a day, with a required reason), *extend up to a date*, *remove free access*; every act is written to the admin log.
+- **Launch list**: `npx tsx scripts/access-migration-report.ts [--launch YYYY-MM-DD] [--apply]` shows who becomes free (owner's link, marked free by hand before) and who gets 7 days from the launch day; without `--apply` it writes nothing.
+- Texts in four languages (fragments p110–p112). Tests: the status table, registration, both owner links, invitation by somebody else, the gate, the admin acts, bonus points, the launch list.

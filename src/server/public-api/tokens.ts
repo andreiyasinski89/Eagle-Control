@@ -6,6 +6,7 @@ import { hasFeature } from "@/modules/plans";
 import { planFeatureRequired } from "@/server/services/metrics";
 import { sha256 } from "@/server/integrations/common";
 import { loadWorkspaceMember } from "@/server/services/nodes/access";
+import { assertAccess } from "@/server/services/account-access";
 
 export const TOKEN_PREFIX = "mo_";
 
@@ -71,6 +72,7 @@ export async function authenticate(header: string | null, now = new Date()): Pro
   const m = await db.membership.findUnique({ where: { userId_workspaceId: { userId: t.userId, workspaceId: t.workspaceId } } });
   if (!m || m.role === "GUEST" || m.role === "CLIENT") throw unauthorized();
   if (!hasFeature(t.workspace.plan, "api")) throw planFeatureRequired("api");
+  await assertAccess(t.userId); // the paid model: a person without active access has no programmatic access either
   if (!t.lastUsedAt || now.getTime() - t.lastUsedAt.getTime() > 60_000) await db.apiToken.update({ where: { id: t.id }, data: { lastUsedAt: now } });
   return { tokenId: t.id, workspaceId: t.workspaceId, userId: t.userId, scope: t.scope === "write" ? "write" : "read" };
 }

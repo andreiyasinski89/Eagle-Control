@@ -9,6 +9,7 @@ import { AccountPanel } from "@/features/account/AccountPanel";
 import { Link, redirect } from "@/i18n/navigation";
 import { auth, signOut } from "@/server/auth";
 import { db } from "@/server/db";
+import { isBlocked } from "@/server/services/account-access";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,7 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
   const session = await auth();
   const id = session?.user?.id;
   if (!id) return redirect({ href: { pathname: "/sign-in", query: { callbackUrl: "/account" } }, locale });
+  if (await isBlocked(id)) return redirect({ href: "/subscription", locale });
   const [t, user] = await Promise.all([getTranslations("account"), db.user.findUnique({ where: { id }, select: { email: true, name: true, firstName: true, lastName: true, phone: true, telegram: true, avatar: true, image: true } })]);
   if (!user) return redirect({ href: "/sign-in", locale });
   return (

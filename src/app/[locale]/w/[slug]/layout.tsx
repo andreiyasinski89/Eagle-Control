@@ -15,6 +15,7 @@ import { PlanProvider } from "@/components/pro-lock";
 import { getSession } from "@/server/session";
 import { isSuperAdminEmail } from "@/server/services/admin";
 import { db } from "@/server/db";
+import { isBlocked } from "@/server/services/account-access";
 import { can } from "@/server/policies";
 import { listWorkspacesForUser } from "@/server/services/workspace";
 
@@ -31,6 +32,9 @@ export default async function WorkspaceLayout({
   const session = await getSession();
   const userId = session?.user?.id;
   if (!userId) return redirect({ href: { pathname: "/sign-in", query: { callbackUrl: `/w/${slug}` } }, locale });
+
+  // The paid model: no active access, no workspace: the subscription screen instead (all data stays, and is back after paying).
+  if (await isBlocked(userId)) return redirect({ href: "/subscription", locale });
 
   // Three independent questions to the database, asked together: every question is a trip there, and the trips used to be taken one after another.
   const [membership, workspaces, me] = await Promise.all([
@@ -55,7 +59,7 @@ export default async function WorkspaceLayout({
         <Sidebar {...shell} />
         <div className="flex min-w-0 flex-1 flex-col">
           <DeletionBanner requestedAt={me?.deletionRequestedAt ?? null} />
-          <TrialBanner workspaceId={membership.workspace.id} slug={slug} isOwner={membership.role === "OWNER"} />
+          <TrialBanner userId={userId} />
           <Topbar current={membership.workspace} shell={shell} />
           <main className={shell.showCrm ? "min-w-0 flex-1 pb-20 md:pb-0" : "min-w-0 flex-1"}>{children}</main>
         </div>

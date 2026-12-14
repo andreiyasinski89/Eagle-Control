@@ -21,6 +21,8 @@ const schema = z.object({
    * On: the Free limits, the Pro locks, the trial and payments apply to everyone.
    */
   PAID_PLANS: z.preprocess((v) => v === "true" || v === "1", z.boolean()),
+  /** The paid model (7-day trial, then a subscription; no access without one) applies to everybody when this is "true". Off by default: it then applies only to PAID_PLANS_PREVIEW_EMAILS. */
+  PAYWALL_ENABLED: z.preprocess((v) => v === "true" || v === "1", z.boolean()),
   /** Comma-separated e-mail addresses: while PAID_PLANS is off, workspaces owned by these people already live under the paid rules (a preview, to test with). */
   PAID_PLANS_PREVIEW_EMAILS: z.string().optional(),
   /** Comma-separated e-mail addresses whose owned workspaces get the Pro plan without Stripe. */

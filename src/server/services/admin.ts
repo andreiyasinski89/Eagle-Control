@@ -11,6 +11,7 @@ import { isEnforcedFor, paidMode } from "./paid-plans";
 import { notify } from "./notify";
 import { branchOf, userHasTeamAccess, userTeamReason } from "./team-access";
 import { isActive, trialEnd, TRIAL_DAYS } from "@/modules/plans/entitlement";
+import { accessDetail, accessSummaries } from "./admin-access";
 
 /** The platform owner(s): the addresses in SUPERADMIN_EMAILS, lower-cased. Nobody else may open the admin. */
 export function superAdminEmails(): string[] {
@@ -55,6 +56,7 @@ export async function listUsers(actorId: string, f: z.infer<typeof listUsersSche
   const team = new Map(await Promise.all(rows.map(async (r) => [r.id, await userTeamReason(r.id)] as const)));
   const points = rows.length ? await db.bonusPoint.groupBy({ by: ["userId"], where: { userId: { in: rows.map((r) => r.id) } }, _sum: { points: true } }) : [];
   const pts = new Map(points.map((p) => [p.userId, p._sum.points ?? 0]));
+  const access = await accessSummaries(rows.map((r) => r.id));
   return {
     mode: paidMode(),
     total,
@@ -72,6 +74,8 @@ export async function listUsers(actorId: string, f: z.infer<typeof listUsersSche
       /** Team access: "owner" (the platform owner), "on"/"off" (set by hand), "chain" (free through who brought them), "none". */
       teamAccess: team.get(r.id) ?? "none",
       points: pts.get(r.id) ?? 0,
+      /** Access under the paid model: the status, where it comes from (trial, subscription, owner's link, by hand, bonus) and when it ends. */
+      access: access.get(r.id) ?? null,
       workspaces: r.memberships.map((m) => ({ id: m.workspace.id, name: m.workspace.name, plan: m.workspace.plan })),
     })),
   };
@@ -125,6 +129,7 @@ export async function getUserDetail(actorId: string, userId: string) {
   const actions = await db.adminLog.findMany({ where: { targetUserId: userId }, orderBy: { at: "desc" }, take: 10 });
   return {
     id: u.id,
+    access: await accessDetail(u.id),
     teamAccess: await userTeamReason(u.id),
     email: u.email,
     name: u.name,

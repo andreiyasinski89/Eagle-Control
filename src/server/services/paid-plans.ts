@@ -1,5 +1,4 @@
 import { env } from "@/lib/env";
-import { db } from "@/server/db";
 
 export type PaidMode = "off" | "preview" | "on";
 
@@ -12,12 +11,12 @@ export function paidMode(): PaidMode {
   return previewEmails().length > 0 ? "preview" : "off";
 }
 
-/** Whether the paid rules (limits, locks, trial, payments) apply to this workspace now. */
+/**
+ * Whether the old workspace-level paid rules (the Free plan's limits, the Pro locks, the workspace trial) apply to this workspace. Only when
+ * PAID_PLANS is on, which stays off: there is no Free plan in the paid model. Payment is per account (see services/account-access.ts), and
+ * PAID_PLANS_PREVIEW_EMAILS now chooses who the account paywall applies to, not who gets the old workspace rules. The old code stays, dormant.
+ */
 export async function isEnforcedFor(workspaceId: string): Promise<boolean> {
-  const mode = paidMode();
-  if (mode === "on") return true;
-  if (mode === "off") return false;
-  const owners = await db.membership.findMany({ where: { workspaceId, role: "OWNER" }, select: { user: { select: { email: true } } } });
-  const emails = new Set(previewEmails());
-  return owners.some((o) => emails.has(o.user.email.trim().toLowerCase()));
+  void workspaceId; // the answer no longer depends on the workspace
+  return paidMode() === "on";
 }

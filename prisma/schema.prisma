@@ -193,6 +193,7 @@ model User {
   referredBy          User?             @relation("PlatformInvites", fields: [referredById], references: [id], onDelete: SetNull)
   invited             User[]            @relation("PlatformInvites")
   bonusPoints         BonusPoint[]      @relation("BonusOwner")
+  access              AccountAccess?
 
   accounts          Account[]
   sessions          Session[]
@@ -1656,4 +1657,38 @@ model MailFailure {
   at       DateTime @default(now())
 
   @@index([at])
+}
+
+/**
+ * Access to the app, one row per account (the paid model works on the person, not on the workspace). The status shown to people and checked
+ * by the gate is worked out from these fields (modules/access/status.ts); nothing here is a status by itself.
+ */
+model AccountAccess {
+  userId               String    @id
+  /// The 7-day trial: from registration (or from the day the paid model was switched on for an older account).
+  trialEndsAt          DateTime?
+  /// Free access: "OWNER_INVITE" (came through the platform owner's own link, remembered at registration) or "ADMIN" (given by hand).
+  freeKind             String?
+  /// For "ADMIN": until this day; empty means for good.
+  freeUntil            DateTime?
+  freeNote             String?
+  freeAt               DateTime?
+  /// The PayPal subscription and what PayPal last said about it.
+  paypalSubscriptionId String?   @unique
+  paypalStatus         String?
+  /// Paid access lasts until this moment (end of the paid period); a cancelled subscription keeps access until then.
+  paidUntil            DateTime?
+  cancelAtPeriodEnd    Boolean   @default(false)
+  /// After a failed payment: access goes on until this moment.
+  graceUntil           DateTime?
+  /// Months bought with bonus points: access until this moment, counted after the paid period.
+  bonusUntil           DateTime?
+  /// PayPal time of the newest event applied, so an older one arriving late is ignored.
+  lastEventAt          DateTime?
+  /// Which trial reminders were already sent ("3", "1", "0").
+  remindedStages       String[]  @default([])
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

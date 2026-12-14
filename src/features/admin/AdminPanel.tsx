@@ -15,7 +15,27 @@ import { cn } from "@/lib/utils";
 type Plan = "FREE" | "PRO" | "ENTERPRISE";
 /** Team access (free Pro for the owner's network): the platform owner, set on/off by hand, free through who brought them, or not in the team. */
 type TeamAccess = "owner" | "on" | "off" | "chain" | "none";
+interface AccessInfo {
+  status: "free_admin" | "free_owner_invite" | "active" | "trial" | "bonus" | "grace" | "blocked";
+  source: string;
+  until: string | null;
+  daysLeft: number;
+}
+interface AccessCard extends AccessInfo {
+  applies: boolean;
+  exempt: boolean;
+  trialEndsAt: string | null;
+  freeKind: string | null;
+  freeUntil: string | null;
+  freeNote: string | null;
+  paidUntil: string | null;
+  bonusUntil: string | null;
+  graceUntil: string | null;
+  cancelAtPeriodEnd: boolean;
+  paypalSubscriptionId: string | null;
+}
 interface Row {
+  access: AccessInfo | null;
   teamAccess: TeamAccess;
   id: string;
   name: string | null;
@@ -47,6 +67,7 @@ interface Summary {
 }
 interface Detail {
   id: string;
+  access: AccessCard;
   teamAccess: TeamAccess;
   email: string;
   name: string | null;
@@ -113,10 +134,12 @@ export function AdminPanel() {
     onSuccess: () => (setError(null), setErasing(false), setEraseText(""), setOpen(null), refresh()),
     onError: fail,
   });
-  const [teamNote, setTeamNote] = useState<string | null>(null);
-  const team = useMutation({
-    mutationFn: (v: { id: string; value: "ON" | "OFF" | "AUTO" }) => api.post<{ branch: number; lost: number; gained: number }>(`/api/v1/admin/users/${v.id}/team-access`, { value: v.value }),
-    onSuccess: (r) => (setError(null), setTeamNote(t("teamChanged", { branch: r.branch, lost: r.lost, gained: r.gained })), refresh()),
+  const [freeUntil, setFreeUntil] = useState("");
+  const [freeNote, setFreeNote] = useState("");
+  const [extendUntil, setExtendUntil] = useState("");
+  const accessAct = useMutation({
+    mutationFn: (v: { id: string; body: { action: "free" | "extend" | "unfree"; until?: string | null; note?: string } }) => api.post(`/api/v1/admin/users/${v.id}/access`, v.body),
+    onSuccess: () => (setError(null), setFreeUntil(""), setFreeNote(""), setExtendUntil(""), refresh()),
     onError: fail,
   });
   const plan = useMutation({ mutationFn: (v: { id: string; plan: Plan }) => api.patch(`/api/v1/admin/workspaces/${v.id}`, { plan: v.plan }), onSuccess: () => (setError(null), refresh()), onError: fail });
@@ -217,6 +240,7 @@ export function AdminPanel() {
                 <th className="px-4 py-3 font-medium">{t("user")}</th>
                 <th className="px-3 py-3 font-medium">{t("registered")}</th>
                 <th className="px-3 py-3 font-medium">{t("invitedBy")}</th>
+                <th className="px-3 py-3 font-medium">{t("accessCol")}</th>
                 <th className="px-3 py-3 font-medium">{t("workspaces")}</th>
                 <th className="px-3 py-3 text-right font-medium">{t("invitedN")}</th>
                 <th className="px-3 py-3 text-right font-medium">{t("points")}</th>
@@ -245,6 +269,16 @@ export function AdminPanel() {
                   </td>
                   <td className="whitespace-nowrap px-3 py-2.5 text-muted-foreground">{day(u.createdAt)}</td>
                   <td className="px-3 py-2.5 text-muted-foreground">{u.invitedBy ?? "—"}</td>
+                  <td className="whitespace-nowrap px-3 py-2.5" data-testid="admin-access-cell">
+                    {u.access ? (
+                      <span className={cn("rounded-full px-2 py-0.5 text-[11px]", u.access.status === "blocked" ? "bg-[var(--health-red)]/15 text-[var(--health-red)]" : u.access.status === "trial" || u.access.status === "grace" ? "bg-[var(--health-yellow)]/25" : "bg-[var(--health-green)]/15 text-[var(--health-green)]")}>
+                        {t(`accessStatus.${u.access.status}`)}
+                        {u.access.until ? ` · ${day(u.access.until)}` : ""}
+                      </span>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
                   <td className="px-3 py-2.5">{u.workspaces.length ? u.workspaces.map((w) => `${w.name} · ${w.plan}`).join(", ") : <span className="text-muted-foreground">—</span>}</td>
                   <td className="px-3 py-2.5 text-right tabular-nums">{u.invitedCount}</td>
                   <td className="px-3 py-2.5 text-right tabular-nums">{u.points}</td>
@@ -252,7 +286,7 @@ export function AdminPanel() {
               ))}
               {list.data?.items.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">
+                  <td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">
                     {t("none")}
                   </td>
                 </tr>
@@ -309,33 +343,56 @@ export function AdminPanel() {
                   <dd>{d.invitedBy?.name ?? "—"}</dd>
                 </dl>
 
-                {!d.isSuperAdmin && (
-                  <section className="flex flex-col gap-2 rounded-xl border border-border p-3" data-testid="admin-team">
-                    <h3 className="text-sm font-medium">{t("teamTitle")}</h3>
-                    <p className="text-xs text-muted-foreground">{t(`teamState.${d.teamAccess}`)}</p>
-                    <div className="flex flex-wrap gap-2">
-                      {(["AUTO", "ON", "OFF"] as const).map((v) => {
-                        const current = (v === "ON" && d.teamAccess === "on") || (v === "OFF" && d.teamAccess === "off") || (v === "AUTO" && (d.teamAccess === "chain" || d.teamAccess === "none"));
-                        return (
-                          <Button
-                            key={v}
-                            type="button"
-                            size="sm"
-                            variant={current ? "primary" : "outline"}
-                            className="min-h-10"
-                            disabled={team.isPending || current}
-                            onClick={() => {
-                              if (v !== "OFF" || window.confirm(t("teamOffConfirm", { name: d.name ?? d.email }))) team.mutate({ id: d.id, value: v });
-                            }}
-                            data-testid={`admin-team-${v.toLowerCase()}`}
-                          >
-                            {t(`teamSet.${v}`)}
-                          </Button>
-                        );
-                      })}
+                {!d.isSuperAdmin && !d.access.exempt && (
+                  <section className="flex flex-col gap-2 rounded-xl border border-border p-3" data-testid="admin-access">
+                    <h3 className="text-sm font-medium">{t("accessTitle")}</h3>
+                    <p className="text-sm" data-testid="admin-access-state">
+                      {t(`accessStatus.${d.access.status}`)}
+                      {d.access.until ? ` · ${t("accessUntil", { date: day(d.access.until) })}` : ""}
+                    </p>
+                    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
+                      <dt>{t("accessSource")}</dt>
+                      <dd>{t(`accessSources.${d.access.status === "free_admin" ? "admin" : d.access.status === "free_owner_invite" ? "owner_invite" : d.access.status === "active" ? "subscription" : d.access.status === "bonus" ? "bonus" : d.access.status === "grace" ? "grace" : d.access.status === "trial" ? "trial" : "none"}`)}</dd>
+                      <dt>{t("accessTrial")}</dt>
+                      <dd>{day(d.access.trialEndsAt)}</dd>
+                      <dt>{t("accessPaid")}</dt>
+                      <dd>{day(d.access.paidUntil)}</dd>
+                      {d.access.freeNote && (
+                        <>
+                          <dt>{t("accessNote")}</dt>
+                          <dd>{d.access.freeNote}</dd>
+                        </>
+                      )}
+                    </dl>
+                    {!d.access.applies && <p className="text-xs text-muted-foreground">{t("accessNotApplied")}</p>}
+                    <div className="flex flex-col gap-2 border-t border-border pt-2">
+                      <label className="text-xs text-muted-foreground">{t("accessFreeUntil")}</label>
+                      <Input type="date" value={freeUntil} onChange={(e) => setFreeUntil(e.target.value)} aria-label={t("accessFreeUntil")} data-testid="admin-free-until" />
+                      <Input value={freeNote} onChange={(e) => setFreeNote(e.target.value)} placeholder={t("accessNotePlaceholder")} aria-label={t("accessNotePlaceholder")} maxLength={300} data-testid="admin-free-note" />
+                      <Button type="button" size="sm" className="min-h-10" disabled={accessAct.isPending || freeNote.trim().length < 3} onClick={() => accessAct.mutate({ id: d.id, body: { action: "free", until: freeUntil ? new Date(`${freeUntil}T23:59:59`).toISOString() : null, note: freeNote.trim() } })} data-testid="admin-make-free">
+                        {t("accessMakeFree")}
+                      </Button>
                     </div>
-                    <p className="text-xs text-muted-foreground">{t("teamHint")}</p>
-                    {teamNote && <p className="text-xs" role="status">{teamNote}</p>}
+                    <div className="flex flex-col gap-2 border-t border-border pt-2">
+                      <label className="text-xs text-muted-foreground">{t("accessExtendTo")}</label>
+                      <Input type="date" value={extendUntil} onChange={(e) => setExtendUntil(e.target.value)} aria-label={t("accessExtendTo")} data-testid="admin-extend-until" />
+                      <Button type="button" size="sm" variant="outline" className="min-h-10" disabled={accessAct.isPending || !extendUntil} onClick={() => accessAct.mutate({ id: d.id, body: { action: "extend", until: new Date(`${extendUntil}T23:59:59`).toISOString() } })} data-testid="admin-extend">
+                        {t("accessExtend")}
+                      </Button>
+                    </div>
+                    {d.access.freeKind && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="min-h-10"
+                        disabled={accessAct.isPending}
+                        onClick={() => window.confirm(t("accessUnfreeConfirm", { name: d.name ?? d.email })) && accessAct.mutate({ id: d.id, body: { action: "unfree" } })}
+                        data-testid="admin-unfree"
+                      >
+                        {t("accessUnfree")}
+                      </Button>
+                    )}
                   </section>
                 )}
 
