@@ -4,7 +4,9 @@ import { LocaleSwitcher } from "@/components/locale-switcher";
 import { QueryProvider } from "@/components/query-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { AccountPanel } from "@/features/account/AccountPanel";
 import { SubscriptionPanel } from "@/features/account/SubscriptionPanel";
+import { db } from "@/server/db";
 import { redirect } from "@/i18n/navigation";
 import { auth, signOut } from "@/server/auth";
 import { getTranslations } from "next-intl/server";
@@ -20,6 +22,7 @@ export default async function SubscriptionPage({ params }: { params: Promise<{ l
   const session = await auth();
   if (!session?.user?.id) return redirect({ href: { pathname: "/sign-in", query: { callbackUrl: "/subscription" } }, locale });
   const t = await getTranslations("subscription");
+  const me = await db.user.findUnique({ where: { id: session.user.id }, select: { email: true } });
   return (
     <div className="flex min-h-screen flex-col">
       <header className="flex h-14 items-center justify-between border-b border-border bg-card px-4">
@@ -42,6 +45,8 @@ export default async function SubscriptionPage({ params }: { params: Promise<{ l
       </header>
       <QueryProvider>
         <SubscriptionPanel />
+        {/* The right to take the data away and to delete the account does not depend on having paid. */}
+        {me && <AccountPanel dataOnly email={me.email} avatar={null} profile={{ firstName: "", lastName: "", phone: "", telegram: "" }} />}
       </QueryProvider>
     </div>
   );

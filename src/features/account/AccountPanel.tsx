@@ -46,7 +46,7 @@ function useCode(action: "export" | "delete") {
   return { sentTo, code, setCode, error, setError, send, reset: () => { setSentTo(null); setCode(""); } };
 }
 
-export function AccountPanel({ email, avatar, profile }: { email: string; avatar: string | null; profile: ProfileValues }) {
+export function AccountPanel({ email, avatar, profile, dataOnly = false }: { email: string; avatar: string | null; profile: ProfileValues; /** Only the download of the data and the deletion of the account (the subscription screen, for people whose access is paused). */ dataOnly?: boolean }) {
   const t = useTranslations("account");
   const locale = useLocale();
   const qc = useQueryClient();
@@ -92,15 +92,19 @@ export function AccountPanel({ email, avatar, profile }: { email: string; avatar
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
-      <h1 className="text-xl font-semibold">{t("title")}</h1>
-      <ProfileSection email={email} avatar={avatar} initial={profile} />
+      {dataOnly ? <h2 className="text-lg font-semibold" data-testid="data-title">{t("dataTitle")}</h2> : <h1 className="text-xl font-semibold">{t("title")}</h1>}
+      {!dataOnly && (
+        <>
+          <ProfileSection email={email} avatar={avatar} initial={profile} />
 
-      <InviteCard />
-      <UiModeCard />
-      <SharingCard />
+          <InviteCard />
+          <UiModeCard />
+          <SharingCard />
+        </>
+      )}
       {done && <p role="status" className="text-sm">{done}</p>}
 
-      <TimeZoneSection />
+      {!dataOnly && <TimeZoneSection />}
 
       <section className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
         <h2 className="font-semibold">{t("exportTitle")}</h2>

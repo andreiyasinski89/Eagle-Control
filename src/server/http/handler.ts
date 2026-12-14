@@ -15,7 +15,7 @@ interface Options {
 }
 
 /** What a person without active access may still call: their subscription, their profile, and the data rights (export, deletion). */
-const OPEN_WITHOUT_ACCESS = ["/api/v1/account/access", "/api/v1/me", "/api/v1/account/export", "/api/v1/account/deletion"];
+export const OPEN_WITHOUT_ACCESS = ["/api/v1/account/access", "/api/v1/me", "/api/v1/account/challenge", "/api/v1/account/export", "/api/v1/account/deletion"];
 
 interface Args<P> {
   req: NextRequest;

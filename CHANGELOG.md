@@ -894,3 +894,8 @@ Payment moves from the workspace to the person. Nothing is switched on for anybo
 
 - `docs/PAYPAL.ru.md`: what to do in PayPal (sandbox app, plan, webhook) and in Vercel (the five `PAYPAL_*` values and the preview addresses), the test checklist (registration → 7 days → block → pay → access back; the owner's links; an invitation from somebody else; cancel; failed payment; bonus months; admin; Android; mail languages), the live launch in order (legal review, live keys and plan, a first payment on yourself, the launch list, `--apply`, `PAYWALL_ENABLED`) and how to switch the paywall off at once.
 - No code changes in this step.
+
+## 0.88.0 — A paused account can still take its data away and delete itself
+
+- The Subscription screen now ends with **Your data**: download a copy of the data and delete the account, each confirmed with the code sent by e-mail, exactly as in Settings → Account. A person whose trial or subscription is over no longer has to write to support for it (GDPR, Google Play).
+- The request for the e-mail code (`/api/v1/account/challenge`) was not on the list of calls left open to a paused account, so it would have been refused with 402; it is now.

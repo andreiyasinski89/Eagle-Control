@@ -1840,7 +1840,8 @@
     "uiModeAdvanced": "Advanced mode",
     "uiModeAdvancedHint": "All the tools of a project team: estimates, dependencies, the timeline, burndown and velocity.",
     "uiModeSaved": "Saved.",
-    "uiModeFailed": "Could not save. Try again."
+    "uiModeFailed": "Could not save. Try again.",
+    "dataTitle": "Your data"
   },
   "legal": {
     "back": "Back to sign in",

@@ -1840,7 +1840,8 @@
     "uiModeAdvanced": "Tryb zaawansowany",
     "uiModeAdvancedHint": "Wszystkie narzędzia zespołu projektowego: estymacje, zależności, oś czasu, burndown i velocity.",
     "uiModeSaved": "Zapisano.",
-    "uiModeFailed": "Nie udało się zapisać. Spróbuj ponownie."
+    "uiModeFailed": "Nie udało się zapisać. Spróbuj ponownie.",
+    "dataTitle": "Twoje dane"
   },
   "legal": {
     "back": "Wróć do logowania",
