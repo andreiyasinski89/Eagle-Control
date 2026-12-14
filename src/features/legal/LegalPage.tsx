@@ -29,6 +29,9 @@ export async function LegalPage({ title, children }: { title: string; children: 
         <Link href="/legal/terms" className="hover:underline">
           {t("terms")}
         </Link>
+        <Link href="/legal/refunds" className="hover:underline">
+          {t("refunds")}
+        </Link>
       </nav>
     </main>
   );

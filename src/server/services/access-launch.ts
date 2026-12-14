@@ -2,6 +2,7 @@ import { db } from "@/server/db";
 import { trialEnd } from "@/modules/access/status";
 import { isOwnerEmail } from "./account-access";
 import { isGrantedEmail } from "./grants";
+import { noticeAccess } from "./access-notices";
 
 export type LaunchKind = "free_owner_invite" | "free_admin" | "trial" | "exempt" | "already";
 
@@ -42,7 +43,10 @@ export async function planLaunch(launchAt: Date, apply: boolean): Promise<{ rows
     if (!apply) continue;
     if (r.kind === "free_owner_invite") await db.accountAccess.create({ data: { userId: u.id, freeKind: "OWNER_INVITE", freeAt: launchAt, freeNote: r.reason } });
     else if (r.kind === "free_admin") await db.accountAccess.create({ data: { userId: u.id, freeKind: "ADMIN", freeAt: launchAt, freeNote: r.reason } });
-    else if (r.kind === "trial") await db.accountAccess.create({ data: { userId: u.id, trialEndsAt: trialEnd(launchAt) } });
+    else if (r.kind === "trial") {
+      await db.accountAccess.create({ data: { userId: u.id, trialEndsAt: trialEnd(launchAt) } });
+      await noticeAccess(u.id, "accessLaunch", trialEnd(launchAt), `access:launch:${launchAt.toISOString().slice(0, 10)}`); // the notice about the change, in their language
+    }
   }
   const counts = { free_owner_invite: 0, free_admin: 0, trial: 0, exempt: 0, already: 0 } satisfies Record<LaunchKind, number>;
   for (const r of rows) counts[r.kind]++;

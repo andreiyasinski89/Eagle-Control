@@ -243,6 +243,9 @@ export function SubscriptionPanel() {
           <Link href="/legal/privacy" className="underline">
             {t("privacy")}
           </Link>
+          <Link href="/legal/refunds" className="underline">
+            {t("refunds")}
+          </Link>
         </p>
       )}
     </div>

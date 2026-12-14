@@ -69,7 +69,8 @@
     "rateLimited": "Dziś na ten adres lub z tej sieci wysłano zbyt wiele e-maili logowania. Poczekaj chwilę albo spróbuj jutro.",
     "accessDenied": "To konto nie może się teraz zalogować. Napisz do nas, jeśli to pomyłka.",
     "signInFailed": "Nie udało się zalogować ({code}). Poproś poniżej o nowy link; jeśli się powtórzy, napisz do nas i podaj ten kod.",
-    "mailDown": "Wysyłanie e-maili u nas nie działa, więc nie możemy wysłać linku do logowania. To nie twoja wina, adres jest w porządku. Spróbuj za 10–15 minut albo napisz do osoby, która cię zaprosiła."
+    "mailDown": "Wysyłanie e-maili u nas nie działa, więc nie możemy wysłać linku do logowania. To nie twoja wina, adres jest w porządku. Spróbuj za 10–15 minut albo napisz do osoby, która cię zaprosiła.",
+    "priceNote": "7 dni za darmo, potem 10 USD miesięcznie. Na start nie trzeba karty."
   },
   "onboarding": {
     "title": "Utwórz przestrzeń roboczą",
@@ -1859,7 +1860,8 @@
     "deleteKept": "Zachowujemy tylko zapis, że usunięcie nastąpiło, bez danych osobowych. Kopie zapasowe wygasają według własnego harmonogramu.",
     "deleteNoAccessTitle": "Nie możesz się zalogować?",
     "deleteNoAccess": "Napisz na {contact} z adresu e-mail konta i poproś o usunięcie.",
-    "deleteNoAccessNoContact": "Napisz do operatora wskazanego na górze strony z adresu e-mail konta i poproś o usunięcie."
+    "deleteNoAccessNoContact": "Napisz do operatora wskazanego na górze strony z adresu e-mail konta i poproś o usunięcie.",
+    "refunds": "Anulowanie i zwroty"
   },
   "shell": {
     "search": "Szukaj lub przejdź…",
@@ -2891,6 +2893,38 @@
     "aiAlmost": {
       "title": "Wykorzystano 80% limitu AI na ten miesiąc",
       "body": "{used} z {limit} tokenów"
+    },
+    "accessTrial3": {
+      "title": "Zostały 3 dni okresu próbnego",
+      "body": "Okres próbny kończy się {date}. Aby zachować dostęp, wykup subskrypcję za 10 USD miesięcznie. Twoje dane są bezpieczne w każdym przypadku."
+    },
+    "accessTrial1": {
+      "title": "Został 1 dzień okresu próbnego",
+      "body": "Okres próbny kończy się {date}. Wykup subskrypcję, aby zachować dostęp. Twoje dane są bezpieczne w każdym przypadku."
+    },
+    "accessTrial0": {
+      "title": "Twój okres próbny kończy się dzisiaj",
+      "body": "Dostęp kończy się {date}. Wykup subskrypcję, aby go zachować. Dane nie są usuwane i wracają zaraz po opłaceniu."
+    },
+    "accessPaid": {
+      "title": "Płatność otrzymana",
+      "body": "Dziękujemy. Dostęp jest opłacony do {date}."
+    },
+    "accessFailed": {
+      "title": "Płatność nie przeszła",
+      "body": "Dostęp trwa do {date}. Popraw płatność w PayPal do tego czasu lub wykup subskrypcję ponownie, aby go zachować."
+    },
+    "accessBlocked": {
+      "title": "Dostęp jest wstrzymany",
+      "body": "Okres próbny lub subskrypcja się skończyły. Twoje dane są bezpieczne, nic nie usunięto. Otwórz stronę subskrypcji, aby kontynuować."
+    },
+    "accessCancelled": {
+      "title": "Subskrypcja anulowana",
+      "body": "Nie będzie więcej pobrań. Dostęp zostaje do {date}."
+    },
+    "accessLaunch": {
+      "title": "MLM CRM staje się usługą płatną",
+      "body": "Masz jeszcze 7 dni pełnego dostępu, do {date}. Potem subskrypcja kosztuje 10 USD miesięcznie. Twoje dane są bezpieczne."
     }
   },
   "landing": {

@@ -14,7 +14,7 @@ export default async function Terms() {
       <h2 className="font-semibold">Acceptable use</h2>
       <p>No attacks on the service or other users, no scraping or load testing without permission, no sending spam, no attempts to access data that is not yours.</p>
       <h2 className="font-semibold">Plans and payment</h2>
-      <p>Free and Pro plans are described in the app. Paid plans are billed by Stripe and can be cancelled at any time; the plan runs to the end of the period paid for.</p>
+      <p>New accounts have 7 days of full access without payment. After that the service costs 10 USD a month, charged automatically through PayPal Subscriptions, unless the account has free access granted by the operator. You can cancel at any time in the app (Subscription); access then runs to the end of the period paid for. Without an active trial or subscription the account is paused: your data is kept and comes back as soon as you pay. See also the cancellation and refunds page.</p>
       <h2 className="font-semibold">Ending</h2>
       <p>You can delete your account at any time (Settings → Account). We may suspend accounts that break these terms or endanger the service.</p>
       <h2 className="font-semibold">Liability</h2>

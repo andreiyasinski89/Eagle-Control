@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
+import { useAndroidApp } from "@/components/android-app";
 import { isDisposableEmail } from "@/modules/auth/signup";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +28,7 @@ export function SignInForm({ googleEnabled, callbackUrl, initialMode, refCode, i
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const signup = mode === "signup";
+  const android = useAndroidApp(); // Google Play: no prices inside the app
 
   const fail = (message: string) => {
     setError(message);
@@ -62,6 +64,11 @@ export function SignInForm({ googleEnabled, callbackUrl, initialMode, refCode, i
       <div>
         <h1 className="mt-6 text-2xl font-semibold tracking-tight lg:mt-0">{signup ? t("signupTitle") : t("title")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{signup ? t("signupSubtitle") : t("subtitle")}</p>
+        {signup && !android && (
+          <p className="mt-1 text-sm font-medium" data-testid="price-note">
+            {t("priceNote")}
+          </p>
+        )}
       </div>
 
       <div role="tablist" aria-label={t("title")} className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-card p-1 text-sm">

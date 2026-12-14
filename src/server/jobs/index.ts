@@ -1,5 +1,6 @@
 import { env } from "@/lib/env";
 import { syncStaleSubscriptions } from "@/server/services/paypal-billing";
+import { sendAccessReminders } from "@/server/services/access-notices";
 import { deliverPending } from "@/server/services/notify";
 import "@/server/integrations/register";
 import { resetDemo } from "@/server/services/demo-mode";
@@ -38,7 +39,7 @@ export const handlers = {
   },
   "calendar/poll": async () => pollAll(),
   // Failed payments past their grace period, then trials, bonuses and gifts that have run out.
-  "billing/expire": async () => ({ ...(await expireGrace()), ...(await expireTimed()), recomputed: (await recomputePlans()).changed, paypal: await syncStaleSubscriptions() }),
+  "billing/expire": async () => ({ ...(await expireGrace()), ...(await expireTimed()), recomputed: (await recomputePlans()).changed, paypal: await syncStaleSubscriptions(), reminders: await sendAccessReminders() }),
   // The sales agent's clock: whoever has the agent on gets the morning briefing, the follow-up check every two hours and the evening report at their own times.
   "agent/tick": async () => runDueAgents(),
   "account/erase": async () => runDueErasures(),

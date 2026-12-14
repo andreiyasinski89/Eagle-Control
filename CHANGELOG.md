@@ -882,3 +882,10 @@ Payment moves from the workspace to the person. Nothing is switched on for anybo
 - **Admin**: the PayPal status and a *Sync with PayPal* button in the person's access card (logged).
 - `scripts/paypal-setup.mjs` creates the product and the 10 USD monthly plan (no built-in trial: the 7 days are ours) and prints the plan id for `PAYPAL_PLAN_ID_MONTHLY`. Sandbox and live are run separately.
 - New settings (typed into Vercel by the owner, never in code or chat): `PAYPAL_ENV`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`, `PAYPAL_PLAN_ID_MONTHLY`. Migration 0045 (additive): handled events and the payment history.
+
+## 0.86.0 — Paid model, step 3: notices, price line, cancellation and refunds page
+
+- **Notices** (the bell and an e-mail, in the person's own language: ru/en/pl/uk), each sent once: the trial ends in 3 days, in 1 day, today; payment received; payment did not go through (with the date access still runs to); access paused (once, within 3 days of the end); subscription cancelled (with the date access stays to); "MLM CRM becomes a paid service" for existing people when the launch list is applied. A person with no workspace gets the e-mail alone. The daily billing job sends the reminders.
+- **Sign-up page**: the line "7 days free, then 10 USD a month. No card needed to start." (not shown inside the Android app).
+- **Cancellation and refunds**: a draft page `/legal/refunds` (linked from the subscription screen, the terms and the other legal pages); the "Plans and payment" part of the terms now describes the 7 days, the 10 USD subscription, PayPal and cancelling. Both are drafts: have them read by a lawyer.
+- `access-migration-report.ts --apply` now also queues the notice to the people who get 7 days.

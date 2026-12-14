@@ -5,6 +5,7 @@ import { applyPaymentFailed, applyPaypalSub, type PaypalState, type PaypalSub } 
 import { accessStatus } from "@/modules/access/status";
 import { cancelSubscription, createSubscription, getSubscription, paypalConfigured } from "@/server/integrations/paypal";
 import { ensureAccess, forgetAccess, isOwnerEmail, accessOf } from "./account-access";
+import { noticeAccess } from "./access-notices";
 
 const stateOf = (r: { paypalSubscriptionId: string | null; paypalStatus: string | null; paidUntil: Date | null; cancelAtPeriodEnd: boolean; graceUntil: Date | null }): PaypalState => ({
   paypalSubscriptionId: r.paypalSubscriptionId,
@@ -84,11 +85,17 @@ export async function handlePaypalEvent(ev: PaypalEvent, now = new Date()): Prom
       else {
         let st = applyPaypalSub(stateOf(row), sub, now);
         if (ev.event_type === "BILLING.SUBSCRIPTION.PAYMENT.FAILED") st = applyPaymentFailed(st, now);
+        let newPayment = false;
         if (ev.event_type === "PAYMENT.SALE.COMPLETED" && r.id && r.amount?.total) {
+          newPayment = !(await db.paypalPayment.findUnique({ where: { saleId: r.id }, select: { saleId: true } }));
           await db.paypalPayment.upsert({ where: { saleId: r.id }, update: {}, create: { saleId: r.id, userId: user.id, subscriptionId: subId, amount: r.amount.total, currency: r.amount.currency ?? "USD", paidAt: r.create_time ? new Date(r.create_time) : now } });
         }
         await save(user.id, st, now);
         result = accessStatus({ ...row, ...st }, now).status;
+        // The person is told once per event (the key holds the sale, the event or the subscription).
+        if (newPayment && st.paidUntil) await noticeAccess(user.id, "accessPaid", st.paidUntil, `access:paid:${r.id}`);
+        if (ev.event_type === "BILLING.SUBSCRIPTION.PAYMENT.FAILED" && st.graceUntil) await noticeAccess(user.id, "accessFailed", st.graceUntil, `access:failed:${ev.id}`);
+        if (ev.event_type === "BILLING.SUBSCRIPTION.CANCELLED" && st.paidUntil) await noticeAccess(user.id, "accessCancelled", st.paidUntil, `access:cancelled:${subId}`);
       }
     }
   }

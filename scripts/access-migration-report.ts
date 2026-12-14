@@ -28,7 +28,7 @@ async function main() {
     if (k !== "already") for (const r of list) console.log(`   ${r.email}  (${r.reason})`);
   }
   console.log(`\nTotal: ${rows.length}. ${apply ? "Written." : "Nothing written; add --apply to write."}`);
-  console.log("Note: the notification e-mail to the people who get 7 days is sent by the launch step of the e-mail stage, not by this script.");
+  console.log(apply ? "The notice (bell and e-mail) to the people who got 7 days was queued; the e-mails go out with the next delivery run." : "With --apply the people who get 7 days are also sent a notice (bell and e-mail).");
 }
 
 main()
